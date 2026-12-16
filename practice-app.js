@@ -363,11 +363,73 @@
       $("answer-input").inputMode = "text";
     }
     $("calculator-help").hidden = !["integer", "radix"].includes(task.type);
+    renderPlaceValueHelp(task);
+    $("hex-digit-help").hidden = !(
+      (task.type === "radix" && (task.sourceBase === 16 || task.targetBase === 16)) ||
+      (task.type === "color" && (task.format !== 4 || P.baseLevel(task.level) !== "hard"))
+    );
     $("calculator-help-description").textContent = task.type === "radix"
       ? "Der Rechner unterstützt Dezimal- und Hexadezimalrechnungen. Andere Basen kannst du mit Stellenwerten umrechnen. Das Ergebnis wird nicht automatisch übernommen."
       : "Nutze den Rechner zum Nachvollziehen. Das Ergebnis wird nicht automatisch in deine Antwort übernommen.";
     $("character-help").hidden = task.type !== "character";
     $("color-help").hidden = task.type !== "color";
+  }
+
+  function renderPlaceValueHelp(task) {
+    const container = $("place-value-help");
+    container.replaceChildren();
+    container.hidden = !["integer", "radix"].includes(task.type);
+    if (container.hidden) return;
+
+    const sourceBase = task.type === "radix" ? task.sourceBase : task.direction === "forward" ? 2 : 10;
+    const targetBase = task.type === "radix" ? task.targetBase : task.direction === "forward" ? 10 : 2;
+    const sourceDigits = Array.from(task.sourceValue);
+
+    function appendTable(base, length, title, digits) {
+      const scroller = document.createElement("div");
+      scroller.className = "weights-scroll";
+      scroller.tabIndex = 0;
+      scroller.setAttribute("role", "region");
+      scroller.setAttribute("aria-label", title);
+      const table = document.createElement("table");
+      table.className = "weights";
+      const caption = document.createElement("caption");
+      caption.textContent = title;
+      const body = document.createElement("tbody");
+      const weights = document.createElement("tr");
+      const heading = document.createElement("th");
+      heading.scope = "row";
+      heading.textContent = "Stellenwert";
+      weights.append(heading);
+      for (const { exponent, value } of P.placeValues(base, length)) {
+        const cell = document.createElement("td");
+        const power = document.createElement("sup");
+        power.textContent = String(exponent);
+        cell.append(String(base), power, ` = ${value}`);
+        weights.append(cell);
+      }
+      body.append(weights);
+      const row = document.createElement("tr");
+      const label = document.createElement("th");
+      label.scope = "row";
+      label.textContent = "Ziffer";
+      row.append(label);
+      for (const digit of digits) {
+        const cell = document.createElement("td");
+        cell.textContent = digit;
+        row.append(cell);
+      }
+      body.append(row);
+      table.append(caption, body);
+      scroller.append(table);
+      container.append(scroller);
+    }
+
+    appendTable(sourceBase, sourceDigits.length, `Gegebener Wert · Basis ${sourceBase}`, sourceDigits);
+    if (targetBase !== 10) {
+      const length = task.type === "integer" ? task.bitCount : task.expected.length;
+      appendTable(targetBase, length, `Stellenwerte der Zielbasis ${targetBase}`, Array(length).fill("?"));
+    }
   }
 
   function renderColorHelper(task) {
@@ -442,8 +504,11 @@
     const show = task.inputKind === "color";
     fieldset.hidden = !show;
     $("color-picker-control").hidden = !picker;
-    $("color-picker").value = "#000000";
-    $("color-picker").disabled = false;
+    $("color-picker-control").disabled = false;
+    $("color-picker-hue").value = "0";
+    $("color-picker-saturation").value = "100";
+    $("color-picker-value").value = "0";
+    updateColorPicker();
     $("answer-input").hidden = show || picker;
     $("answer-label").hidden = show || picker;
     if (!show) return;
@@ -465,6 +530,28 @@
     }
   }
 
+  function updateColorPicker() {
+    const hue = Number($("color-picker-hue").value);
+    const saturation = Number($("color-picker-saturation").value);
+    const brightness = Number($("color-picker-value").value);
+    const hex = P.hsvToHex(hue, saturation, brightness);
+    $("color-picker-preview").style.backgroundColor = hex;
+    $("color-picker-preview").setAttribute("aria-label", `Gewählte Farbe ${hex}`);
+    $("color-picker-palette").style.setProperty("--picker-hue", `hsl(${hue} 100% 50%)`);
+    $("color-picker-marker").style.left = `${saturation}%`;
+    $("color-picker-marker").style.top = `${100 - brightness}%`;
+    return hex;
+  }
+
+  function choosePaletteColor(event) {
+    if ($("color-picker-control").disabled) return;
+    const palette = $("color-picker-palette");
+    const bounds = palette.getBoundingClientRect();
+    $("color-picker-saturation").value = String(Math.round(Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width)) * 100));
+    $("color-picker-value").value = String(Math.round(Math.max(0, Math.min(1, 1 - (event.clientY - bounds.top) / bounds.height)) * 100));
+    updateColorPicker();
+  }
+
   function stopTaskTimer() {
     if (state.timer !== null) clearInterval(state.timer);
     state.timer = null;
@@ -478,7 +565,7 @@
     state.store.expireTimedTask(task);
     $("check-answer").disabled = true;
     $("answer-input").disabled = true;
-    $("color-picker").disabled = true;
+    $("color-picker-control").disabled = true;
     $("color-choices").querySelectorAll("input").forEach(input => { input.disabled = true; });
     $("new-task").textContent = "Nächste Aufgabe →";
     $("timer-display").textContent = "Zeit abgelaufen.";
@@ -564,7 +651,7 @@
       $("answer-form").hidden = false;
       $("check-answer").disabled = true;
       $("answer-input").disabled = true;
-      $("color-picker").disabled = true;
+      $("color-picker-control").disabled = true;
       $("color-choices").querySelectorAll("input").forEach(input => { input.disabled = true; });
       $("new-task").textContent = "Nächste Aufgabe →";
       $("answer-feedback").textContent = record.expired ? "Diese Aufgabe ist bereits abgelaufen: 0 Punkte. Starte die nächste Aufgabe, wenn du bereit bist."
@@ -629,7 +716,7 @@
 
   function focusAnswer() {
     if (state.task.inputKind === "color") $("color-choices").querySelector("input").focus();
-    else if (state.task.inputKind === "picker") $("color-picker").focus();
+    else if (state.task.inputKind === "picker") $("color-picker-hue").focus();
     else $("answer-input").focus();
   }
 
@@ -672,7 +759,7 @@
     $("color-feedback").hidden = true;
     let answer;
     if (state.task.inputKind === "picker") {
-      answer = $("color-picker").value;
+      answer = updateColorPicker();
     } else if (state.task.inputKind === "color") {
       answer = new FormData($("answer-form")).get("color-choice");
       if (typeof answer !== "string") {
@@ -693,13 +780,15 @@
       }
     }
 
+    const invalidDigit = P.invalidBaseDigit(state.task, answer);
+    const digitHint = invalidDigit ? `Die Ziffer „${invalidDigit.digit}“ ist in Basis ${invalidDigit.base} nicht erlaubt.` : "";
     const comparison = state.task.type === "color" && state.task.format === 4
       ? P.evaluateColorAnswer(state.task, answer) : null;
     if (state.task.type === "color" && state.task.format === 4 && !comparison) {
       $("color-feedback").hidden = true;
-      $("answer-feedback").textContent = state.task.inputKind === "hex"
+      $("answer-feedback").textContent = digitHint || (state.task.inputKind === "hex"
         ? "Gib einen Hexcode mit genau sechs Stellen ein, optional mit #."
-        : "Gib genau 24 Bits aus 0 und 1 ein.";
+        : "Gib genau 24 Bits aus 0 und 1 ein.");
       $("answer-feedback").className = "feedback error";
       $("answer-feedback").hidden = false;
       $("answer-input").setAttribute("aria-invalid", "true");
@@ -717,10 +806,11 @@
     if (!correct) {
       const bits = answer.trim();
       const lengthHint = state.task.exercise === "decimal-to-binary" && /^[01]+$/.test(bits) && bits.length !== state.task.bitCount
-        ? ` Deine Antwort hat ${bits.length} statt ${state.task.bitCount} Bits.`
+        ? `Deine Antwort hat ${bits.length} statt ${state.task.bitCount} Bits.`
         : "";
       const timing = state.timedStartedAt === null ? null : P.timerState(state.task.level, Math.max(0, now - state.timedStartedAt));
-      $("answer-feedback").textContent = `Noch nicht ganz.${lengthHint} Prüfe deine Herleitung und versuche es erneut. Bei richtiger Lösung gibt es jetzt ${pointAmount(result.pointsAwarded * (timing ? timing.multiplier : 1))}.`;
+      const hints = [digitHint, lengthHint].filter(Boolean).join(" ");
+      $("answer-feedback").textContent = `Noch nicht ganz.${hints ? ` ${hints}` : ""} Prüfe deine Herleitung und versuche es erneut. Bei richtiger Lösung gibt es jetzt ${pointAmount(result.pointsAwarded * (timing ? timing.multiplier : 1))}.`;
       $("answer-feedback").className = "feedback error";
       $("answer-input").setAttribute("aria-invalid", "true");
       focusAnswer();
@@ -735,7 +825,7 @@
     }
     $("check-answer").disabled = true;
     $("answer-input").disabled = true;
-    $("color-picker").disabled = true;
+    $("color-picker-control").disabled = true;
     $("color-choices").querySelectorAll("input").forEach(input => { input.disabled = true; });
     $("answer-input").setAttribute("aria-invalid", "false");
     $("answer-feedback").textContent = result.areaSecured
@@ -761,7 +851,10 @@
   function openHelper() {
     markHelperUsed();
     $("helper-panel").open = true;
-    if (["integer", "radix"].includes(state.task.type)) state.calculator.open($("calculator-container"));
+    if (["integer", "radix"].includes(state.task.type)) {
+      state.calculator.open($("calculator-container"));
+      $("place-value-help").querySelector(".weights-scroll").focus();
+    }
   }
 
   function init() {
@@ -782,12 +875,29 @@
     $("new-task").addEventListener("click", () => withErrorReporting(createNextTask));
     $("answer-form").addEventListener("submit", event => withErrorReporting(() => submitAnswer(event)));
     $("color-sliders").addEventListener("input", updateColorHelper);
+    $("color-picker-control").addEventListener("input", updateColorPicker);
+    $("color-picker-palette").addEventListener("pointerdown", event => {
+      if ($("color-picker-control").disabled || event.button !== 0) return;
+      event.preventDefault();
+      event.currentTarget.setPointerCapture(event.pointerId);
+      choosePaletteColor(event);
+    });
+    $("color-picker-palette").addEventListener("pointermove", event => {
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) choosePaletteColor(event);
+    });
+    $("visualizer-link").addEventListener("click", event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      try {
+        updateTaskUrl(P.createNextTask(state.task, state.nextLevel), true);
+      } catch (error) {
+        event.preventDefault();
+        showError(error instanceof Error ? error.message : "Die nächste Aufgabe konnte nicht erstellt werden.");
+      }
+    });
     $("reset-progress").addEventListener("click", () => withErrorReporting(() => {
       if (!window.confirm("Möchtest du den gesamten Lernstand in diesem Browser zurücksetzen?")) return;
       state.store.reset();
       state.resetNotices.clear();
-      $("overview-status").textContent = "Der Lernstand wurde zurückgesetzt.";
-      $("overview-status").hidden = false;
       updateOverview();
     }));
     $("helper-panel").querySelector("summary").addEventListener("click", event => {
@@ -800,6 +910,9 @@
       }
     });
     window.addEventListener("popstate", () => withErrorReporting(routeFromUrl));
+    window.addEventListener("pageshow", event => {
+      if (event.persisted || new URLSearchParams(window.location.search).has("exercise")) withErrorReporting(routeFromUrl);
+    });
   }
 
   init();

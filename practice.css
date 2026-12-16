@@ -27,8 +27,6 @@
 .button-link { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 9px 14px;
   border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: white; font-weight: 700; text-align: center; text-decoration: none; }
 .button-link:hover { background: var(--accent-hover); }
-.overview-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; }
-.overview-actions .feedback { margin: 0; }
 .quiet-button { color: var(--muted); font-size: .75rem; }
 .challenges-overview { margin: 32px 0 24px; padding: clamp(18px, 4vw, 28px); border: 2px solid #bd8a61; border-radius: 16px; background: #fff6ec; }
 .challenges-overview .eyebrow { color: #8d4e20; }
@@ -37,8 +35,9 @@
 .challenge-links a { display: flex; justify-content: space-between; gap: 6px; padding: 14px; border: 1px solid #c59c7a; border-radius: 9px; background: #fff; color: #854619; font-weight: 750; text-decoration: none; }
 .challenge-links a:hover { background: #f6e5d4; }
 .task-navigation { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
-.visualizer-button { display: block; max-width: 100%; margin-left: auto; padding: 10px 14px; border: 1px solid var(--accent); border-radius: 9px; background: var(--paper); color: var(--accent); font-size: .8rem; line-height: 1.4; text-decoration: none; }
-.visualizer-button strong { display: block; }
+.visualizer-button { position: relative; display: block; margin-left: auto; padding: 2px 12px; border: 1px solid var(--accent); border-radius: 9px; background: var(--paper); color: var(--accent); font-size: 2rem; font-weight: 800; line-height: 1.3; text-decoration: none; }
+.visualizer-button::after { content: attr(data-tooltip); position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; width: min(300px, calc(100vw - 48px)); padding: 8px; border-radius: 6px; background: var(--ink); color: var(--paper); font-size: .8rem; font-weight: 500; line-height: 1.4; opacity: 0; visibility: hidden; pointer-events: none; }
+.visualizer-button:hover::after, .visualizer-button:focus-visible::after { opacity: 1; visibility: visible; }
 .visualizer-button:hover { background: var(--accent-light); }
 .task-panel { padding: clamp(18px, 4vw, 30px); }
 .task-panel .section-heading { align-items: flex-start; }
@@ -69,8 +68,17 @@
 #answer-form > label { margin-bottom: 6px; }
 #answer-input { display: block; width: 100%; font: 1.15rem ui-monospace, SFMono-Regular, Menlo, monospace; }
 #answer-input[aria-invalid="true"] { border-color: #a12e36; }
-#color-picker-control label { display: block; margin-bottom: 6px; }
-#color-picker { display: block; width: 110px; height: 65px; padding: 3px; cursor: pointer; }
+.color-picker-control { margin: 0; padding: 0; border: 0; }
+.color-picker-control legend { margin-bottom: 8px; color: var(--muted); font-size: .8rem; font-weight: 700; }
+.color-picker-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px; }
+.color-picker-preview { min-height: 210px; border: 1px solid #71838a; border-radius: 9px; background: #000; }
+.color-picker-controls { min-width: 0; }
+.color-picker-palette { position: relative; height: 140px; border: 1px solid #71838a; border-radius: 8px; background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, var(--picker-hue, #f00)); cursor: crosshair; touch-action: none; }
+.color-picker-marker { position: absolute; width: 14px; height: 14px; border: 2px solid white; border-radius: 50%; box-shadow: 0 0 2px 1px #222; transform: translate(-50%, -50%); pointer-events: none; }
+.color-picker-controls label { display: block; margin-top: 8px; color: var(--muted); font-size: .8rem; font-weight: 700; }
+.color-picker-controls input[type="range"] { margin: 4px 0 0; }
+#color-picker-hue { --channel-color: var(--accent); --channel-gradient: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.color-picker-control:disabled .color-picker-palette { cursor: default; opacity: .6; }
 .color-feedback { max-width: 560px; margin: 14px 0; }
 .color-comparison { display: flex; flex-wrap: wrap; gap: 12px; }
 .color-comparison > div { display: flex; align-items: center; gap: 8px; flex: 1 1 180px; }
@@ -223,7 +231,6 @@
   .practice-shell { padding: 18px 12px 12px; }
   .exercise-heading { flex-direction: column; gap: 4px; }
   .exercise-points { text-align: left; }
-  .overview-actions { align-items: stretch; flex-direction: column; }
   .task-navigation { gap: 8px; }
   .task-panel { padding: 18px; }
   .difficulty-guidance { flex-direction: column; }

@@ -25,6 +25,7 @@
   const STARTER_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const WINDOWS_1252_CHARACTERS = "ÄÖÜäöüß€";
   const GERMAN_LETTERS = `${STARTER_CHARACTERS}abcdefghijklmnopqrstuvwxyzÄÖÜäöüß`;
+  const ALPHANUMERIC_CHARACTERS = `${STARTER_CHARACTERS}abcdefghijklmnopqrstuvwxyz0123456789`;
   const COMMON_CHARACTERS = `${GERMAN_LETTERS}0123456789.,;:!?'"()-+*/=<>@#$%&€§`;
   const LEVEL_INDEX = Object.fromEntries(Object.keys(LEVELS).map((level, index) => [level, index]));
 
@@ -81,11 +82,12 @@
     if (!Object.hasOwn(LEVELS, level)) throw new RangeError("Unbekannter Schwierigkeitsgrad.");
   }
 
-  function createTask(exercise, level, seedValue, format = exercise === "base-conversion" ? 6 : exercise === "binary-to-decimal" ? 5 : EXERCISES[exercise]?.type === "color" ? 4 : 3) {
+  function createTask(exercise, level, seedValue, format = EXERCISES[exercise]?.type === "character" ? 7 : exercise === "base-conversion" ? 6 : exercise === "binary-to-decimal" ? 5 : EXERCISES[exercise]?.type === "color" ? 4 : 3) {
     assertSelection(exercise, level);
-    if (![1, 2, 3, 4, 5, 6].includes(format) ||
+    if (![1, 2, 3, 4, 5, 6, 7].includes(format) ||
         (format === 5 && !["binary-to-decimal", "base-conversion"].includes(exercise)) ||
-        (format === 6 && exercise !== "base-conversion")) {
+        (format === 6 && exercise !== "base-conversion") ||
+        (format === 7 && EXERCISES[exercise].type !== "character")) {
       throw new RangeError("Unbekanntes Aufgabenformat.");
     }
     if (!Decoder) throw new Error("Das Decodiermodul ist nicht geladen.");
@@ -95,6 +97,7 @@
     const random = seededRandom(seed);
     const direction = definition.direction;
     const versionSuffix = definition.type === "color" && format === 4 ? ":v4"
+      : definition.type === "character" && format === 7 && difficulty !== "medium" ? ":v7"
       : definition.type === "character" && format >= 3 ? ":v3"
       : exercise === "binary-to-decimal" && difficulty === "hard" && format === 5 ? ":v5"
       : exercise === "base-conversion" && format >= 5 ? `:v${format}`
@@ -154,7 +157,8 @@
 
     if (definition.type === "character") {
       const charset = format >= 3 || difficulty === "hard" ? "de" : "ascii";
-      const characters = format >= 3 ? (difficulty === "easy" ? GERMAN_LETTERS : COMMON_CHARACTERS)
+      const characters = format === 7 ? (difficulty === "medium" ? COMMON_CHARACTERS : ALPHANUMERIC_CHARACTERS)
+        : format >= 3 ? (difficulty === "easy" ? GERMAN_LETTERS : COMMON_CHARACTERS)
         : difficulty === "easy" ? STARTER_CHARACTERS
           : difficulty === "medium" ? Array.from({ length: 94 }, (_, index) => String.fromCharCode(index + 33)).join("")
             : WINDOWS_1252_CHARACTERS;
@@ -228,6 +232,42 @@
       if (!sameValue) return next;
     }
     throw new Error("Es konnte keine neue Aufgabe mit anderem Wert erzeugt werden.");
+  }
+
+  function invalidBaseDigit(task, answer) {
+    const base = task.inputKind === "radix" ? task.targetBase
+      : task.inputKind === "bits" ? 2 : task.inputKind === "hex" ? 16
+        : task.inputKind === "number" ? 10 : null;
+    if (base === null) return null;
+    const digit = [...answer.toUpperCase()].find(character =>
+      /^[0-9A-Z]$/.test(character) && Number.parseInt(character, 36) >= base);
+    return digit ? { digit, base } : null;
+  }
+
+  function placeValues(base, length) {
+    if (!Number.isInteger(base) || base < 2 || base > 36 || !Number.isSafeInteger(length) || length < 1) {
+      throw new RangeError("Ungültige Basis oder Anzahl Stellen.");
+    }
+    return Array.from({ length }, (_, index) => {
+      const exponent = length - index - 1;
+      return { exponent, value: (BigInt(base) ** BigInt(exponent)).toString() };
+    });
+  }
+
+  function hsvToHex(hue, saturation, brightness) {
+    if (![hue, saturation, brightness].every(Number.isFinite) || hue < 0 || hue > 360 ||
+        saturation < 0 || saturation > 100 || brightness < 0 || brightness > 100) {
+      throw new RangeError("Ungültige Farbwerte.");
+    }
+    const h = (hue % 360) / 60;
+    const s = saturation / 100;
+    const v = brightness / 100;
+    const chroma = v * s;
+    const secondary = chroma * (1 - Math.abs(h % 2 - 1));
+    const sectors = [[chroma, secondary, 0], [secondary, chroma, 0], [0, chroma, secondary],
+      [0, secondary, chroma], [secondary, 0, chroma], [chroma, 0, secondary]];
+    return `#${sectors[Math.floor(h)].map(channel =>
+      Math.round((channel + v - chroma) * 255).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
   }
 
   function evaluateColorAnswer(task, answer) {
@@ -562,7 +602,7 @@
 
   const api = {
     LEVELS, RANKS, AREAS, EXERCISES, STORAGE_KEY, baseLevel, rankIndex, timerState,
-    createTask, createNextTask, checkAnswer, evaluateColorAnswer, recommendedDifficulty, projectPoints, createProgressStore
+    createTask, createNextTask, invalidBaseDigit, placeValues, hsvToHex, checkAnswer, evaluateColorAnswer, recommendedDifficulty, projectPoints, createProgressStore
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.BitPractice = api;

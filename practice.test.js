@@ -357,6 +357,37 @@ test("color answers apply the exact per-channel tolerances in both directions", 
   }
 });
 
+test("the embedded color picker converts hue, saturation and brightness to RGB", () => {
+  for (const [hue, saturation, brightness, hex] of [
+    [0, 100, 100, "#FF0000"], [120, 100, 100, "#00FF00"], [240, 100, 100, "#0000FF"],
+    [360, 100, 100, "#FF0000"], [60, 100, 100, "#FFFF00"],
+    [180, 0, 50, "#808080"], [42, 100, 0, "#000000"], [0, 50, 100, "#FF8080"]
+  ]) {
+    assert.equal(P.hsvToHex(hue, saturation, brightness), hex);
+  }
+  assert.throws(() => P.hsvToHex(361, 50, 50), RangeError);
+});
+
+test("reports the first digit outside the answer's base without treating characters as numbers", () => {
+  assert.deepEqual(P.invalidBaseDigit({ inputKind: "radix", targetBase: 7 }, "16A"), { digit: "A", base: 7 });
+  assert.deepEqual(P.invalidBaseDigit({ inputKind: "bits" }, "0102"), { digit: "2", base: 2 });
+  assert.deepEqual(P.invalidBaseDigit({ inputKind: "hex" }, "#FF00g0"), { digit: "G", base: 16 });
+  assert.deepEqual(P.invalidBaseDigit({ inputKind: "number" }, "2A"), { digit: "A", base: 10 });
+  assert.equal(P.invalidBaseDigit({ inputKind: "radix", targetBase: 16 }, "1aF"), null);
+  assert.equal(P.invalidBaseDigit({ inputKind: "character" }, "G"), null);
+});
+
+test("place values run from the leftmost digit to the units in decimal", () => {
+  assert.deepEqual(P.placeValues(2, 4), [
+    { exponent: 3, value: "8" }, { exponent: 2, value: "4" },
+    { exponent: 1, value: "2" }, { exponent: 0, value: "1" }
+  ]);
+  assert.deepEqual(P.placeValues(16, 3).map(place => place.value), ["256", "16", "1"]);
+  assert.deepEqual(P.placeValues(7, 3).map(place => place.value), ["49", "7", "1"]);
+  assert.deepEqual(P.placeValues(10, 1), [{ exponent: 0, value: "1" }]);
+  assert.throws(() => P.placeValues(1, 3), RangeError);
+});
+
 test("number-system tasks generate the requested ranges and both decimal conversion directions", () => {
   for (const exercise of ["decimal-hex", "base-conversion"]) {
     for (const [level, width] of [["easy", 1], ["medium", 2], ["hard", 3]]) {
@@ -423,25 +454,22 @@ test("number-system links retain their value across format versions and progress
   assert.notEqual(current.id, previous.id);
 });
 
-test("character tasks use German Windows-1252 letters on easy and common symbols on higher levels", () => {
-  const seen = { easy: new Set(), medium: new Set(), hard: new Set() };
-  for (const level of Object.keys(seen)) {
-    for (let seed = 0; seed < 1000; seed += 1) {
-      const current = P.createTask("character-to-bits", level, seed);
-      assert.equal(current.charset, "de");
-      assert.equal(current.bits.length, 8);
-      assert.equal(P.checkAnswer(current, current.bits), true);
-      seen[level].add(current.character);
+test("character tasks use alphanumerics except for the expanded medium pool", () => {
+  const alphanumeric = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  const medium = `${"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"}0123456789.,;:!?'"()-+*/=<>@#$%&€§`;
+  for (const exercise of ["bits-to-character", "character-to-bits"]) {
+    for (const level of Object.keys(P.LEVELS)) {
+      const seen = new Set();
+      for (let seed = 0; seed < 1000; seed += 1) {
+        const current = P.createTask(exercise, level, seed);
+        assert.equal(current.charset, "de");
+        assert.equal(current.bits.length, 8);
+        assert.equal(current.format, 7);
+        assert.equal(P.checkAnswer(current, current.expected), true);
+        seen.add(current.character);
+      }
+      assert.deepEqual([...seen].sort(), [...(level === "medium" ? medium : alphanumeric)].sort());
     }
-    assert.ok(seen[level].has("ä"));
-    assert.ok(seen[level].has("A"));
-    assert.ok(seen[level].has("a"));
-  }
-  assert.ok([...seen.easy].every(character => /^[A-Za-zÄÖÜäöüß]$/.test(character)));
-  for (const level of ["medium", "hard"]) {
-    assert.ok(seen[level].has("€"));
-    assert.ok(seen[level].has("!"));
-    assert.ok(!seen[level].has("Œ"));
   }
 });
 
@@ -454,6 +482,23 @@ test("legacy character links preserve their task identity and 8-bit values", () 
     assert.notEqual(old.id, current.id);
     assert.equal(old.id, `character-to-bits:${level}:deadbeef`);
   }
+  for (const [level, character, bits] of [
+    ["easy", "ä", "11100100"], ["medium", "#", "00100011"], ["hard", "#", "00100011"]
+  ]) {
+    const old = P.createTask("character-to-bits", level, "deadbeef", 3);
+    const current = P.createTask("character-to-bits", level, "deadbeef");
+    assert.equal(old.character, character);
+    assert.equal(old.bits, bits);
+    assert.equal(old.id, `character-to-bits:${level}:deadbeef:v3`);
+    if (level === "medium") assert.equal(current.id, old.id);
+    else assert.notEqual(current.id, old.id);
+  }
+  const store = P.createProgressStore(memoryStorage());
+  const oldMedium = P.createTask("character-to-bits", "medium", "deadbeef", 3);
+  const currentMedium = P.createTask("character-to-bits", "medium", "deadbeef");
+  store.attempt(oldMedium, true);
+  assert.equal(store.attempt(currentMedium, true).alreadySolved, true);
+  assert.throws(() => P.createTask("binary-to-decimal", "easy", 1, 7), RangeError);
 });
 
 test("next tasks avoid the same value in every direction and across difficulty changes", () => {

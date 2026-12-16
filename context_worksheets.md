@@ -14,8 +14,8 @@ Die Übersicht enthält vier Bereiche mit je zwei Aufgabenstellungen:
 |---|---|---|
 | Binärzahlen | Binär → Dezimal; Dezimal → Binär | Vorzeichenlose Zahlen; neue Aufgaben mit 4, 8 beziehungsweise 10 Bit. Bei Dezimal → Binär ist die genaue Bitzahl einschliesslich führender Nullen einzugeben. |
 | Weitere Zahlensysteme | Dezimal ↔ Hexadezimal; Dezimal ↔ Basis n | Je Aufgabe wird die Richtung zufällig gewählt und in der Aufgabenüberschrift angezeigt. Dezimal/Hex verwendet Werte mit 1, 2 beziehungsweise 3 Hexstellen; die andere Aufgabenstellung wechselt zwischen Dezimal und einer Basis von 3–8 mit Werten von 1, 2 beziehungsweise 3 Dezimalstellen. |
-| Farbe | Bits → Farbe; Farbe → Bits | RGB mit 24 Bit. Leicht und Mittel verwenden Hex, Schwer und höhere Stufen Binär. Vorwärts wird die Farbe im Farbwähler gewählt; rückwärts wird zu einem grossen Farbfeld ohne Code der Hex- oder Binärwert eingegeben. |
-| Zeichen | Bits → Zeichen; Zeichen → Bits | 8 Bit, didaktisch bezeichnet als „ASCII (Windows-1252-Variante mit Umlauten)“. Leicht nutzt Gross- und Kleinbuchstaben einschliesslich Umlauten, höhere Stufen zusätzlich gebräuchliche Ziffern und Sonderzeichen. |
+| Farbe | Bits → Farbe; Farbe → Bits | RGB mit 24 Bit. Leicht und Mittel verwenden Hex, Schwer und höhere Stufen Binär. Vorwärts wird die Farbe mit einer eingebetteten Farbfläche und Reglern neben einer grossen Vorschau gewählt; rückwärts wird zu einem grossen Farbfeld ohne Code der Hex- oder Binärwert eingegeben. |
+| Zeichen | Bits → Zeichen; Zeichen → Bits | 8 Bit, didaktisch bezeichnet als „ASCII (Windows-1252-Variante mit Umlauten)“. Leicht und ab Schwer: A–Z, a–z und 0–9; Mittel zusätzlich Umlaute und gebräuchliche Sonderzeichen. |
 
 Die zusätzlichen Schwierigkeiten ab Schwer+ verwenden dieselben fachlichen Wertebereiche und Antwortformate wie Schwer. Alte Aufgaben-Direktlinks behalten ihr ursprüngliches Format, beispielsweise 16-Bit-Binäraufgaben, Basis-2-Aufgaben und Umrechnungen zwischen zwei nichtdezimalen Basen.
 
@@ -47,11 +47,13 @@ Nach der Darth-Vader-Animation werden die Punkte und die gesamte Aufgabenhistori
 
 Auf Leicht, Mittel und Schwer stehen je nach Aufgabenstellung Hilfsmittel zur Verfügung:
 
-- **Binärzahlen und Zahlensysteme:** Dezimal-/Hexadezimalrechner; für andere Basen dient er der Stellenwertrechnung.
+- **Binärzahlen und Zahlensysteme:** Stellenwerttabelle zum gegebenen Wert mit einzeiligen Basis-Potenzen und dezimalen Stellenwerten; für eine nichtdezimale Zielbasis zusätzlich deren Stellenwerte mit Fragezeichen statt Lösungsziffern. Der Dezimal-/Hexadezimalrechner bleibt verfügbar und dient bei anderen Basen der Stellenwertrechnung.
 - **Farben:** drei RGB-Regler mit Farbvorschau. Nur auf Leicht sind Kanalwerte und Grenzen hexadezimal beschriftet.
-- **Zeichen:** sortierte Zeichentabelle mit Dezimal- und Hexwerten, auf Leicht und Mittel zusätzlich mit Binärwerten.
+- **Zeichen:** sortierte Zeichentabelle mit Dezimal- und Hexwerten, auf Leicht und Mittel zusätzlich mit Binärwerten; ein Hinweis nennt die dezimalen Startpositionen von Ziffern, Gross- und Kleinbuchstaben.
 
-Hilfsmittel übernehmen keine Ergebnisse in die Antwort. Sie schliessen sich beim Prüfen. In der Aufgabenkarte führt bei passenden Aufgaben „Du weisst nicht, wie das geht? / Vorgehen interaktiv nachvollziehen“ zum Visualisierer mit den Aufgabenwerten; bei Zahlensystemaufgaben entfällt dieser Link. Der Übersichtslink „Codierungen interaktiv“ öffnet den interaktiven Visualisierer ohne Werteübernahme.
+Hilfsmittel übernehmen keine Ergebnisse in die Antwort. Sie schliessen sich beim Prüfen. In der Aufgabenkarte führt bei passenden Aufgaben „??“ mit erklärendem Tooltip zum Visualisierer mit den Aufgabenwerten; bei Zahlensystemaufgaben entfällt dieser Link. Vor dem Wechsel wird für die Rücknavigation eine neue Aufgabe vorbereitet. Der Übersichtslink „Codierungen interaktiv“ öffnet den interaktiven Visualisierer ohne Werteübernahme.
+
+Bei Hexadezimalaufgaben und hexadezimalen Farbaufgaben erinnert die Hilfe zusätzlich an die dezimalen Werte der Ziffern A–F.
 
 Ab Schwer+ steht anstelle des Hilfsmittels ein Timer. Zunächst läuft die volle Punktchance herunter; danach wird der Timer rot und der mögliche Punktwert in zehn gleichmässigen Schritten um je 10 % reduziert. Die Zeiten sind:
 
@@ -64,7 +66,7 @@ Ab Schwer+ steht anstelle des Hilfsmittels ein Timer. Zunächst läuft die volle
 
 Bei Ablauf gibt es null Punkte und einen Hinweis; der Fokus liegt auf „Nächste Aufgabe“, die manuell gestartet wird. Der gespeicherte Startzeitpunkt verhindert, dass ein Neuladen den Timer neu startet.
 
-Antworten werden unmittelbar geprüft; falsche Antworten können vor Ablauf erneut versucht werden. Nach einer richtigen Antwort führt die nächste Aktion zu einer neuen Aufgabe mit anderem Ausgangswert. Aufgaben sind über Richtung, Schwierigkeit, Seed und Formatversion reproduzierbar verlinkbar; alte Direktlinks bleiben gültig.
+Antworten werden unmittelbar geprüft; falsche Antworten können vor Ablauf erneut versucht werden. Ziffern, die in der geforderten Basis nicht vorkommen, werden ausdrücklich benannt. Nach einer richtigen Antwort führt die nächste Aktion zu einer neuen Aufgabe mit anderem Ausgangswert. Aufgaben sind über Richtung, Schwierigkeit, Seed und Formatversion reproduzierbar verlinkbar; alte Direktlinks bleiben gültig.
 
 ## Challenges
 
@@ -79,8 +81,8 @@ Aufgaben- und Gesamtzeit laufen mit. Bei den beiden Ratemodi erhöht jede falsch
 ## Layout und Bedienung
 
 - Die Übungsseite nutzt das bestehende visuelle System: ruhiger heller Hintergrund, klare Karten, gut lesbare Kontraste und responsive Anordnung.
-- In der Übersicht stehen je Bereich Überschrift und Stufenabzeichen sowie darunter zwei Aufgabenstellungskarten mit Punkten und Üben-Schaltfläche. Auf breiten Ansichten stehen die Punkte rechts neben dem Aufgabentitel, mobil darunter.
-- In der Aufgabenansicht liegen Navigation, Aufgabenkarte und darunter Hilfsmittel beziehungsweise Timer. Die Karte zeigt Punktestand und **Stufe dieser Aufgabenstellung**, mögliche Punkte, Schwierigkeit, Ausgangswert, Eingabe und Rückmeldung. Der Visualisierer-Link steht bei passenden Aufgaben rechts oben innerhalb der Karte; die erste Zeile ist fett.
+- In der Übersicht stehen je Bereich Überschrift und Stufenabzeichen sowie darunter zwei Aufgabenstellungskarten mit Punkten und Üben-Schaltfläche. Auf breiten Ansichten stehen die Punkte rechts neben dem Aufgabentitel, mobil darunter. Der Lernstand lässt sich nach Bestätigung rechts neben „Übersicht“ zurücksetzen.
+- In der Aufgabenansicht liegen Navigation, Aufgabenkarte und darunter Hilfsmittel beziehungsweise Timer. Die Karte zeigt Punktestand und **Stufe dieser Aufgabenstellung**, mögliche Punkte, Schwierigkeit, Ausgangswert, Eingabe und Rückmeldung. Der Visualisierer-Link „??“ steht bei passenden Aufgaben rechts oben innerhalb der Karte.
 - Die Punkteanzeige pulsiert ab Padawan, wackelt ab Jedi zusätzlich und dreht sich ab Obi Wan Kenobi periodisch. Reduzierte Bewegung wird berücksichtigt.
 - Challenges sind optisch unabhängig und mit gedecktem Orange akzentuiert; in der Challengeansicht bleiben Farben sonst zurückhaltend. Aufgabenwert und Eingabe stehen platzsparend nebeneinander, normalerweise 50:50, bei Farben 66:33 und mobil untereinander.
 - Fokusführung, beschriftete Eingaben, Tastaturbedienung und verständliche Statusmeldungen sind Teil der Bedienung. Animationen sind keine Voraussetzung zum Verstehen.
