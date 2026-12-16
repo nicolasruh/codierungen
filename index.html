@@ -8,8 +8,8 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="calculator.css">
   <script src="decoder.js" defer></script>
-  <script src="learning.js" defer></script>
   <script src="calculator.js" defer></script>
+  <script src="learning.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -25,6 +25,7 @@
           <label><input type="radio" name="mode" value="auto"><span>Automatisch</span></label>
           <label><input type="radio" name="mode" value="interactive" checked><span>Interaktiv</span></label>
         </div>
+        <p id="mode-note" class="mode-note" hidden>Bei Fließkommazahlen mit 32 oder 64 Bit ist nur der automatische Modus verfügbar.</p>
       </fieldset>
     </header>
 
@@ -36,7 +37,9 @@
           <option value="character">Zeichen</option>
           <option value="color">Farben</option>
           <option value="boolean">Wahrheitswerte</option>
-          <option value="signed">Ganzzahlen mit Vorzeichen (Erweiterung)</option>
+          <option class="extension-option" value="signed">Ganzzahlen mit Vorzeichen (Erweiterung)</option>
+          <option class="extension-option" value="fixed">Festkommazahlen (Erweiterung)</option>
+          <option class="extension-option" value="float">Fließkommazahlen (Erweiterung)</option>
         </select>
       </label>
       <label id="integer-setting">Bit pro Zahl
@@ -52,7 +55,7 @@
           <option value="de">ASCII (Windows-1252-Variante mit Umlauten)</option>
           <option value="pl">Polnisch · Windows-1250-Erweiterung</option>
           <option value="cyrillic">Kyrillisch · Windows-1251-Erweiterung</option>
-          <option value="utf8">UTF-8 · Unicode, 1–4 Bytes (Erweiterung)</option>
+          <option class="extension-option" value="utf8">UTF-8 · Unicode, 1–4 Bytes (Erweiterung)</option>
         </select>
       </label>
       <label id="depth-setting" hidden>Bit pro Farbe: <output id="depth-label">24</output>

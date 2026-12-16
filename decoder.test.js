@@ -3,6 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const D = require("./decoder.js");
 const Lesson = require("./learning.js");
+const C = require("./calculator.js");
 const defaults = { integerSize: 8, charset: "ascii", colorDepth: 24, colorSpace: "rgb", reverseBoolean: false };
 const decode = (bits, type = "integer", settings = {}) => D.interpret(bits, type, { ...defaults, ...settings });
 const first = (...args) => decode(...args).blocks[0].decoded;
@@ -92,6 +93,127 @@ test("signed blocks preserve zero padding and interpret each complete block inde
   assert.equal(mixed.padding, 7);
   assert.deepEqual(mixed.blocks.map(block => block.decoded.value), [1n, -1n]);
   assert.deepEqual(decode("0111111110000000", "signed").blocks.map(block => block.decoded.value), [127n, -128n]);
+});
+
+test("fixed-point blocks split at the middle and retain exact signed values", () => {
+  for (const [bits, size, numerator, denominator, fractionalBits] of [
+    ["1", 1, -1n, 1n, 0],
+    ["10110", 5, -10n, 4n, 2],
+    ["11001010", 8, -54n, 16n, 4],
+    ["0111111111111111111111111111111111111111111111111111111111111111", 64,
+      9223372036854775807n, 4294967296n, 32]
+  ]) {
+    const result = first(bits, "fixed", { integerSize: size });
+    assert.equal(result.type, "fixed");
+    assert.equal(result.fractionalBits, fractionalBits);
+    assert.deepEqual(result.value, { numerator, denominator });
+  }
+  const padded = decode("110", "fixed", { integerSize: 4 });
+  assert.equal(padded.padded, "0110");
+  assert.deepEqual(padded.blocks[0].decoded.value, { numerator: 6n, denominator: 4n });
+  assert.deepEqual(decode("01101001", "fixed", { integerSize: 4 }).blocks.map(block => block.decoded.value),
+    [{ numerator: 6n, denominator: 4n }, { numerator: -7n, denominator: 4n }]);
+  for (const size of D.INTEGER_SIZES) {
+    const minimum = first("1" + "0".repeat(size - 1), "fixed", { integerSize: size });
+    const maximum = first("0" + "1".repeat(size - 1), "fixed", { integerSize: size });
+    assert.equal(minimum.value.numerator, -(1n << BigInt(size - 1)));
+    assert.equal(maximum.value.numerator, (1n << BigInt(size - 1)) - 1n);
+    for (const value of [minimum.value, maximum.value]) {
+      for (const base of [10, 16]) {
+        const parsed = C.evaluate(C.format(value, base), base);
+        assert.equal(parsed.valid, true);
+        assert.equal(parsed.value.numerator * value.denominator, value.numerator * parsed.value.denominator);
+      }
+    }
+  }
+});
+
+test("fixed-point answers and base changes retain exact fractions", () => {
+  const lesson = new Lesson(decode("11001010", "fixed"));
+  lesson.open(0).answer = "-3,375";
+  lesson.changeBase(10, 16);
+  assert.equal(lesson.current.answer, "-3.6");
+  assert.equal(lesson.check(16), true);
+
+  const wrong = new Lesson(decode("11001010", "fixed"));
+  wrong.open(0).answer = "0.1";
+  wrong.changeBase(10, 16);
+  assert.equal(wrong.current.answer, "1 / A");
+  assert.equal(wrong.check(16), false);
+  assert.match(wrong.current.feedback, /Komma/);
+  wrong.changeBase(16, 10);
+  assert.equal(wrong.current.answer, "0.1");
+  wrong.current.answer = "ungültig";
+  assert.equal(wrong.check(10), false);
+  assert.match(wrong.current.feedback, /Ungültiger Zahlenwert/);
+});
+
+test("floating-point mantissa and exponent use signed halves and exact powers of two", () => {
+  const example = first("0110101000000100", "float", { integerSize: 16 });
+  assert.equal(example.mantissaBits, 8);
+  assert.equal(example.exponentBits, 8);
+  assert.deepEqual(example.mantissa, { numerator: 106n, denominator: 128n });
+  assert.equal(example.exponent, 4);
+  assert.equal(C.format(example.value, 10), "13.25");
+
+  const odd = first("10111", "float", { integerSize: 5 });
+  assert.equal(odd.mantissaBits, 3);
+  assert.equal(odd.exponentBits, 2);
+  assert.equal(odd.exponent, -1);
+  assert.equal(C.format(odd.value, 10), "-0.375");
+  assert.equal(C.format(first("1100", "float", { integerSize: 4 }).value, 10), "-0.5");
+  assert.equal(C.format(first("0010", "float", { integerSize: 4 }).value, 10), "0");
+  assert.equal(decode("1", "float", { integerSize: 2 }).padded, "01");
+  assert.equal(C.format(first("11", "float", { integerSize: 2 }).value, 10), "-0.5");
+  assert.deepEqual(decode("01111100", "float", { integerSize: 4 }).blocks.map(block => C.format(block.decoded.value, 10)),
+    ["0.25", "-0.5"]);
+  assert.throws(() => decode("1", "float", { integerSize: 1 }), /mindestens 2/);
+
+  for (const bits of ["0111111101111111", "1000000010000000", "0000000010000000"]) {
+    const value = first(bits, "float", { integerSize: 16 }).value;
+    for (const base of [10, 16]) {
+      const parsed = C.evaluate(C.format(value, base), base);
+      assert.equal(parsed.valid, true);
+      assert.equal(parsed.value.numerator * value.denominator, value.numerator * parsed.value.denominator);
+    }
+  }
+});
+
+test("large floating-point blocks preserve extreme exponents without expanding enormous powers", () => {
+  for (const [size, exponentBits] of [[32, 16], [64, 32]]) {
+    const mantissa = "0" + "1".repeat(exponentBits - 1);
+    const maximum = first(mantissa + "0" + "1".repeat(exponentBits - 1), "float", { integerSize: size });
+    const minimum = first(mantissa + "1" + "0".repeat(exponentBits - 1), "float", { integerSize: size });
+    assert.equal(maximum.exponent, 2 ** (exponentBits - 1) - 1);
+    assert.equal(minimum.exponent, -(2 ** (exponentBits - 1)));
+    assert.equal(maximum.value, null);
+    assert.equal(minimum.value, null);
+    assert.equal(maximum.scale, maximum.exponent - exponentBits + 1);
+    assert.equal(minimum.mantissa.numerator, (1n << BigInt(exponentBits - 1)) - 1n);
+    const zero = first("0".repeat(exponentBits) + "1" + "0".repeat(exponentBits - 1), "float", { integerSize: size });
+    assert.deepEqual(zero.value, { numerator: 0n, denominator: 1n });
+    const small = first(mantissa + "0".repeat(exponentBits), "float", { integerSize: size });
+    assert.equal(C.evaluate(C.format(small.value, 10), 10).valid, true);
+    const lesson = new Lesson(decode(mantissa + "0".repeat(exponentBits), "float", { integerSize: size }));
+    assert.throws(() => lesson.open(0), /nur automatisch/);
+    lesson.automate(0);
+    assert.equal(lesson.solved.has(0), true);
+  }
+});
+
+test("floating-point answers and base changes use the encoded exponent", () => {
+  const lesson = new Lesson(decode("0110101000000100", "float", { integerSize: 16 }));
+  lesson.open(0).answer = "13,25";
+  lesson.changeBase(10, 16);
+  assert.equal(lesson.current.answer, "D.4");
+  assert.equal(lesson.check(16), true);
+
+  const wrong = new Lesson(decode("10111", "float", { integerSize: 5 }));
+  wrong.open(0).answer = "-0.75";
+  assert.equal(wrong.check(10), false);
+  assert.match(wrong.current.feedback, /Exponent/);
+  wrong.current.answer = "-3 / 8";
+  assert.equal(wrong.check(10), true);
 });
 
 test("signed answer parsing permits mathematical negative notation only when explicitly enabled", () => {

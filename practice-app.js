@@ -483,6 +483,7 @@
       head.append(heading);
     }
     $("character-table-title").textContent = task.charset === "ascii" ? "ASCII-Liste" : "ASCII (Windows-1252-Variante mit Umlauten)";
+    $("character-extension-hint").hidden = task.charset === "ascii";
     const count = task.charset === "ascii" ? 128 : 256;
     for (const entry of Decoder.characterTable(task.charset).slice(0, count)) {
       const row = document.createElement("tr");
@@ -854,6 +855,12 @@
     if (["integer", "radix"].includes(state.task.type)) {
       state.calculator.open($("calculator-container"));
       $("place-value-help").querySelector(".weights-scroll").focus();
+    } else if (state.task.type === "character") {
+      const body = $("character-table-body");
+      const scroller = body.closest(".practice-table-scroll");
+      const row = body.children[64];
+      scroller.scrollTop += row.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+        - scroller.clientTop - $("character-table-head").getBoundingClientRect().height;
     }
   }
 

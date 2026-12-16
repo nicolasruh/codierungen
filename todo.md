@@ -220,8 +220,9 @@ Geprüft: alle vier Aufgabenarten, blockweise Automatisierung, zwölf Beispiele,
 - [ ] Erweiterungsumfang separat abstimmen.
 - [ ] Wähler für einfache/fortgeschrittene Codierungen ergänzen.
 - [x] Zweierkomplement mit Details und interaktiven Aufgaben ergänzen (Iteration 12).
-- [ ] Festkommazahlen ergänzen: Aufteilung in Ganzzahl-/Nachkommabits, Skalierung und Vorzeichen festlegen; Stellenwerte und Interpretation sichtbar machen.
-- [ ] Fließkommazahlen ergänzen: Formate (beispielsweise IEEE 754), Vorzeichen, Exponent, Mantisse, Rundung und Sonderwerte spezifizieren und darstellen.
+- [x] Festkommazahlen mit mittiger Aufteilung, Zweierkomplement und sichtbaren Stellenwerten ergänzen.
+- [x] Didaktisches Fließkommaformat mit Mantisse, Exponent und Stellenwertverschiebung ergänzen.
+- [ ] Weitere Fließkommaformate wie IEEE 754 mit Rundung und Sonderwerten spezifizieren und darstellen.
 - [ ] Beide Modi und passende Grenzfalltests für jede neue Codierung bereitstellen.
 
 ## Geplant: UTF-Oberfläche überarbeiten

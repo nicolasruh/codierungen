@@ -1,8 +1,10 @@
 (function () {
   "use strict";
   const D = globalThis.BitDecoder;
+  const C = globalThis.BitCalculator;
   const $ = id => document.getElementById(id);
   const state = { result: null, lesson: null, active: -1, base: 10, dialog: null, calculatorTarget: null };
+  let restoreInteractive = null;
   const calculator = globalThis.BitCalculator.createCalculator({
     base: state.base,
     onBaseChange: changeBase,
@@ -26,6 +28,9 @@
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[character]);
   const number = value => `${D.digits(value, state.base)}<sub>${state.base}</sub>`;
+  const fixedNumber = value => `${C.format(value, state.base)}<sub>${state.base}</sub>`;
+  const floatNumber = decoded => decoded.value ? fixedNumber(decoded.value)
+    : `<span title="Exakter Wert in Potenzschreibweise">${number(decoded.mantissa.numerator)} · 2<sup>${D.digits(decoded.scale, state.base)}</sup></span>`;
   const decimalHint = value => `${value.toFixed(1)}<sub>10</sub>`;
   const isInteractive = () => document.querySelector('[name="mode"]:checked').value === "interactive";
   const settings = () => ({
@@ -53,8 +58,26 @@
 
   function syncSettings() {
     const encoding = $("encoding").value;
+    $("integer-setting").hidden = !["integer", "signed", "fixed", "float"].includes(encoding);
+    for (const option of $("integer-size").options) {
+      const size = Number(option.value);
+      option.disabled = encoding === "float" && size < 2;
+    }
+    if ($("integer-size").selectedOptions[0].disabled) {
+      $("integer-size").value = Number($("integer-size").value) < 2 ? "2" : "16";
+    }
+    const automaticOnly = encoding === "float" && Number($("integer-size").value) > 16;
+    const interactive = document.querySelector('[name="mode"][value="interactive"]');
+    if (automaticOnly && restoreInteractive === null) {
+      restoreInteractive = isInteractive();
+      document.querySelector('[name="mode"][value="auto"]').checked = true;
+    } else if (!automaticOnly && restoreInteractive !== null) {
+      if (restoreInteractive) interactive.checked = true;
+      restoreInteractive = null;
+    }
+    interactive.disabled = automaticOnly;
+    $("mode-note").hidden = !automaticOnly;
     document.documentElement.dataset.mode = isInteractive() ? "interactive" : "auto";
-    $("integer-setting").hidden = !["integer", "signed"].includes(encoding);
     $("character-setting").hidden = encoding !== "character";
     $("depth-setting").hidden = encoding !== "color";
     $("space-setting").hidden = encoding !== "color";
@@ -90,6 +113,9 @@
     const bitSpan = (bit, index) =>
       `<span class="bit${index < block.padding ? " padding" : ""}"${index < block.padding ? ' title="Padding: links ergänzte Null"' : ""}>${bit}</span>`;
     const color = block.decoded.type === "color" && !block.decoded.gray;
+    const fractionalBits = block.decoded.type === "fixed" ? block.decoded.fractionalBits : 0;
+    const commaIndex = block.bits.length - fractionalBits;
+    const float = block.decoded.type === "float";
     const contents = block.utf8
       ? block.utf8.bytes.map((byte, byteIndex) =>
         `<span class="byte-group" role="group" aria-label="Byte ${byteIndex + 1}, Präfix ${byte.bits.slice(0, byte.prefixLength)}">${
@@ -99,18 +125,29 @@
           }).join("")
         }</span>`
       ).join("")
+      : float
+      ? [block.bits.slice(0, block.decoded.mantissaBits), block.bits.slice(block.decoded.mantissaBits)].map((bits, group) =>
+        `<span class="bit-channel" role="group" aria-label="${group ? "Exponent" : "Mantisse"}">${
+          Array.from(bits, (bit, offset) => bitSpan(bit, offset + (group ? block.decoded.mantissaBits : 0))).join("")
+        }</span>`
+      ).join("")
       : color
       ? block.decoded.channels.map((channel, index) =>
         `<span class="bit-channel" role="group" aria-label="${escape(channel.name)}">${
           Array.from(channel.bits, (bit, offset) => bitSpan(bit, index * channel.bits.length + offset)).join("")
         }</span>`
       ).join("")
-      : Array.from(block.bits, bitSpan).join("");
-    return `<div class="bits${color || block.utf8 ? " grouped-bits" : ""}" aria-label="Bits ${block.bits}${block.padding ? `, ${block.padding} Padding-Nullen` : ""}">${contents}</div>`;
+      : Array.from(block.bits, (bit, index) =>
+        `${fractionalBits && index === commaIndex ? '<span class="bit-comma" aria-hidden="true">,</span>' : ""}${bitSpan(bit, index)}`
+      ).join("");
+    const commaLabel = fractionalBits ? `, Komma nach ${commaIndex} Bits` : "";
+    return `<div class="bits${color || float || block.utf8 ? " grouped-bits" : ""}" aria-label="Bits ${block.bits}${float ? `, ${block.decoded.mantissaBits} Bit Mantisse, ${block.decoded.exponentBits} Bit Exponent` : ""}${commaLabel}${block.padding ? `, ${block.padding} Padding-Nullen` : ""}">${contents}</div>`;
   }
 
   function resultHTML(decoded) {
     if (decoded.type === "integer") return number(decoded.value);
+    if (decoded.type === "fixed") return fixedNumber(decoded.value);
+    if (decoded.type === "float") return floatNumber(decoded);
     if (decoded.type === "character" || decoded.type === "utf8") return `<bdi>${escape(decoded.label)}</bdi>`;
     if (decoded.type === "error") return '<span class="error-result">Ungültiges UTF-8</span>';
     if (decoded.type === "boolean") return decoded.value ? "Wahr" : "Falsch";
@@ -165,16 +202,79 @@
   }
 
   function integerDetails(block, reveal) {
+    const fixed = block.decoded.type === "fixed";
+    const fractionalBits = fixed ? block.decoded.fractionalBits : 0;
+    const commaIndex = block.bits.length - fractionalBits;
+    const denominator = 1n << BigInt(fractionalBits);
     const weights = Array.from(block.bits, (_, index) =>
       (block.decoded.signed && index === 0 ? -1n : 1n) * (1n << BigInt(block.bits.length - index - 1))
     );
     const terms = weights.filter((_, index) => block.bits[index] === "1");
-    return `<p class="muted">${block.decoded.signed ? "Zweierkomplement: Höchster Stellenwert negativ, übrige Stellenwerte positiv." : "Stellenwerte der Einsen addieren."}</p>
+    const formatWeight = weight => fixed ? fixedNumber({ numerator: weight, denominator }) : number(weight);
+    const separator = index => fractionalBits && index === commaIndex ? " fixed-separator" : "";
+    const explanation = fixed
+      ? `Zweierkomplement: Höchster Stellenwert negativ. ${commaIndex} Bit vor und ${fractionalBits} Bit nach dem Komma.`
+      : block.decoded.signed ? "Zweierkomplement: Höchster Stellenwert negativ, übrige Stellenwerte positiv." : "Stellenwerte der Einsen addieren.";
+    return `<p class="muted">${explanation}</p>
       <div class="weights-scroll"><table class="weights"><tbody>
-        <tr><th scope="row">Stellenwert</th>${weights.map((weight, index) => `<td${weight < 0n ? ' class="negative-weight"' : ""}><span class="weight-formula">${weight < 0n ? "-" : ""}2<sup>${D.digits(block.bits.length - index - 1, state.base)}</sup></span><span class="weight-value">${number(weight)}</span></td>`).join("")}</tr>
-        <tr><th scope="row">Bit</th>${Array.from(block.bits, bit => `<td class="${bit === "1" ? "on" : ""}">${bit}</td>`).join("")}</tr>
+        <tr><th scope="row">Stellenwert</th>${weights.map((weight, index) => `<td class="${weight < 0n ? "negative-weight" : ""}${separator(index)}"><span class="weight-formula">${weight < 0n ? "-" : ""}2<sup>${D.digits(block.bits.length - index - 1 - fractionalBits, state.base)}</sup></span><span class="weight-value">${formatWeight(weight)}</span></td>`).join("")}</tr>
+        <tr><th scope="row">Bit</th>${Array.from(block.bits, (bit, index) => `<td class="${bit === "1" ? "on" : ""}${separator(index)}">${bit}</td>`).join("")}</tr>
       </tbody></table></div>
-      ${reveal ? `<p class="calculation">${terms.length ? terms.map(number).join(" + ") : number(0)} = <strong>${number(block.decoded.value)}</strong></p>` : ""}`;
+      ${reveal ? `<p class="calculation">${terms.length ? terms.map(formatWeight).join(" + ") : formatWeight(0n)} = <strong>${fixed ? fixedNumber(block.decoded.value) : number(block.decoded.value)}</strong></p>` : ""}`;
+  }
+
+  function floatWeightCells(block, shift) {
+    const { mantissaBits, exponentBits } = block.decoded;
+    return Array.from(block.bits, (_, index) => {
+      const mantissa = index < mantissaBits;
+      const position = mantissa ? index : index - mantissaBits;
+      const power = mantissa ? shift - position : exponentBits - position - 1;
+      const negative = position === 0;
+      const formula = `${negative ? "-" : ""}2<sup>${D.digits(power, state.base)}</sup>`;
+      if (Math.abs(power) > 256) {
+        return `<td class="${negative ? "negative-weight" : ""}${index === mantissaBits ? " fixed-separator" : ""}"><span class="weight-formula">${formula}</span><span class="weight-value">${formula}</span></td>`;
+      }
+      const magnitude = 1n << BigInt(Math.abs(power));
+      const weight = power < 0
+        ? { numerator: negative ? -1n : 1n, denominator: magnitude }
+        : { numerator: negative ? -magnitude : magnitude, denominator: 1n };
+      return `<td class="${negative ? "negative-weight" : ""}${index === mantissaBits ? " fixed-separator" : ""}"><span class="weight-formula">${formula}</span><span class="weight-value">${fixedNumber(weight)}</span></td>`;
+    }).join("");
+  }
+
+  function floatTable(block, shift) {
+    const { mantissaBits, exponentBits } = block.decoded;
+    const min = -(2 ** (exponentBits - 1));
+    const max = 2 ** (exponentBits - 1) - 1;
+    return `<div class="weights-scroll"><table class="weights"><tbody>
+      <tr><th></th><th colspan="${mantissaBits}" scope="colgroup"><div class="float-heading">
+        <span>Mantisse</span><div class="float-shift">
+          <button type="button" data-float-shift="-1" aria-label="Verschiebung um eins verringern" ${shift <= min ? "disabled" : ""}>−</button>
+          <input id="float-shift-value" type="number" aria-label="Verschiebung der Mantisse in Schritten (dezimal)" min="${min}" max="${max}" step="1" value="${shift}" required>
+          <button type="button" data-float-shift="1" aria-label="Verschiebung um eins erhöhen" ${shift >= max ? "disabled" : ""}>+</button>
+        </div></div></th><th colspan="${exponentBits}" scope="colgroup">Exponent</th></tr>
+      <tr id="float-weight-row"><th scope="row">Stellenwert</th>${floatWeightCells(block, shift)}</tr>
+      <tr><th scope="row">Bit</th>${Array.from(block.bits, (bit, index) => `<td class="${bit === "1" ? "on" : ""}${index === mantissaBits ? " fixed-separator" : ""}">${bit}</td>`).join("")}</tr>
+      </tbody></table></div>`;
+  }
+
+  function floatDetails(block, reveal) {
+    const { mantissa, exponent } = block.decoded;
+    const shift = state.dialog.floatShift;
+    return `<p class="muted">Mantisse und Exponent im Zweierkomplement. Die Mantisse hat das Komma nach dem ersten Bit; der Exponent verschiebt es nach rechts oder links.</p>
+      <div id="float-table">${floatTable(block, shift)}</div>
+      ${reveal ? `<p class="calculation">Mantisse ${fixedNumber(mantissa)} · 2<sup>${D.digits(exponent, state.base)}</sup> (Exponent ${number(exponent)}) = <strong>${floatNumber(block.decoded)}</strong></p>` : ""}`;
+  }
+
+  function setFloatShift(shift) {
+    const block = state.result.blocks[state.dialog.index];
+    const input = $("float-shift-value");
+    const limit = 2 ** (block.decoded.exponentBits - 1);
+    state.dialog.floatShift = shift;
+    input.value = String(shift);
+    $("details-content").querySelector('[data-float-shift="-1"]').disabled = shift <= -limit;
+    $("details-content").querySelector('[data-float-shift="1"]').disabled = shift >= limit - 1;
+    $("float-weight-row").innerHTML = `<th scope="row">Stellenwert</th>${floatWeightCells(block, shift)}`;
   }
 
   function numberAnswer(label) {
@@ -215,7 +315,8 @@
       : draft.suggestion === null ? "" : D.digits(draft.suggestion, state.base);
     const maximum = kind === "channel" ? BigInt(decoded.channels[channel].max) : kind === "character" ? 255n : null;
     renderDialog();
-    calculator.open($("calculator-slot"), expression, maximum, kind === "number" && decoded.signed === true);
+    calculator.open($("calculator-slot"), expression, maximum, kind === "number" && decoded.signed === true,
+      kind === "number" && ["fixed", "float"].includes(decoded.type));
   }
 
   function finishCalculator() {
@@ -411,8 +512,11 @@
     let content = manual && decoded.type === "character"
       ? `<div class="bits-toolbar">${bitsHTML(block)}${calculatorButton("character")}</div>${calculatorSlot("character")}`
       : bitsHTML(block);
-    if (decoded.type === "integer") {
+    if (decoded.type === "integer" || decoded.type === "fixed") {
       content += integerDetails(block, !manual);
+      if (manual) content += numberAnswer("Zahlenwert");
+    } else if (decoded.type === "float") {
+      content += floatDetails(block, !manual);
       if (manual) content += numberAnswer("Zahlenwert");
     } else if (decoded.type === "utf8") content += utf8Details(block, manual);
     else if (decoded.type === "error") {
@@ -453,7 +557,7 @@
     if (kind === "manual") state.lesson.open(index);
     const decoded = state.result.blocks[index].decoded;
     state.dialog = {
-      index, kind, unicodeOpen: false,
+      index, kind, unicodeOpen: false, floatShift: 0,
       unicodeStart: kind === "details" && decoded.type === "utf8" ? Math.floor(decoded.codePoint / 128) * 128 : 0
     };
     renderBlocks();
@@ -519,6 +623,11 @@
     }
   }
   $("details").addEventListener("change", event => {
+    if (event.target.id === "float-shift-value") {
+      if (!event.target.reportValidity()) return;
+      setFloatShift(event.target.valueAsNumber);
+      return;
+    }
     if (event.target.name !== "base") return;
     changeBase(Number(event.target.value));
   });
@@ -564,6 +673,11 @@
     }
     if (button.dataset.unicodePage !== undefined) {
       showUnicodePage(state.dialog.unicodeStart + Number(button.dataset.unicodePage) * 128);
+      return;
+    }
+    if (button.dataset.floatShift !== undefined) {
+      if (!$("float-shift-value").reportValidity()) return;
+      setFloatShift(state.dialog.floatShift + Number(button.dataset.floatShift));
       return;
     }
     if (state.dialog.kind !== "manual") return;
@@ -649,6 +763,9 @@
     } else if (event.key === "Enter" && event.target.id === "unicode-start") {
       event.preventDefault();
       readUnicodePage();
+    } else if (event.key === "Enter" && event.target.id === "float-shift-value") {
+      event.preventDefault();
+      if (event.target.reportValidity()) setFloatShift(event.target.valueAsNumber);
     }
   });
   function isBackdrop(event) {

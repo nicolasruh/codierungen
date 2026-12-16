@@ -53,6 +53,11 @@ test("fractions are exact and finite base-specific fractions render without roun
   assert.equal(C.evaluate("1/A", 16).text, "1 / A");
   assert.deepEqual(value("0/3"), { numerator: 0n, denominator: 1n });
   assert.equal(C.evaluate("1/(2^200)").text, "1 / " + (2n ** 200n).toString());
+  assert.equal(C.format({ numerator: 0n, denominator: 16n }, 10), "0");
+  assert.equal(C.format({ numerator: -54n, denominator: 16n }, 10), "-3.375");
+  assert.equal(C.format({ numerator: -54n, denominator: 16n }, 16), "-3.6");
+  assert.equal(C.format({ numerator: 9223372036854775807n, denominator: 4294967296n }, 10),
+    "2147483647.99999999976716935634613037109375");
 });
 
 test("signed integer calculations and base conversion preserve exact negative 64-bit results", () => {

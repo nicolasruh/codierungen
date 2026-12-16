@@ -235,6 +235,12 @@
     return settings.integerSize;
   }
 
+  function floatSize(settings) {
+    const size = integerSize(settings);
+    if (size < 2) throw new RangeError("Fließkommazahlen benötigen mindestens 2 Bit pro Block.");
+    return size;
+  }
+
   const encodings = {
     integer: {
       name: "Positive Ganzzahlen",
@@ -245,6 +251,34 @@
       name: "Ganzzahlen mit Vorzeichen",
       size: integerSize,
       decode: bits => ({ type: "integer", signed: true, value: BigInt.asIntN(bits.length, unsigned(bits)) })
+    },
+    fixed: {
+      name: "Festkommazahlen",
+      size: integerSize,
+      decode(bits) {
+        const fractionalBits = Math.floor(bits.length / 2);
+        return {
+          type: "fixed", signed: true, fractionalBits,
+          value: { numerator: BigInt.asIntN(bits.length, unsigned(bits)), denominator: 1n << BigInt(fractionalBits) }
+        };
+      }
+    },
+    float: {
+      name: "Fließkommazahlen",
+      size: floatSize,
+      decode(bits) {
+        const exponentBits = Math.floor(bits.length / 2);
+        const mantissaBits = bits.length - exponentBits;
+        const mantissaRaw = BigInt.asIntN(mantissaBits, unsigned(bits.slice(0, mantissaBits)));
+        const exponent = Number(BigInt.asIntN(exponentBits, unsigned(bits.slice(mantissaBits))));
+        const mantissa = { numerator: mantissaRaw, denominator: 1n << BigInt(mantissaBits - 1) };
+        const scale = exponent - (mantissaBits - 1);
+        const value = mantissaRaw === 0n ? { numerator: 0n, denominator: 1n }
+          : scale > 256 || scale < -256 ? null
+          : scale >= 0 ? { numerator: mantissaRaw << BigInt(scale), denominator: 1n }
+          : { numerator: mantissaRaw, denominator: 1n << BigInt(-scale) };
+        return { type: "float", signed: true, mantissaBits, exponentBits, mantissa, exponent, value, scale };
+      }
     },
     character: {
       name: "Zeichen",

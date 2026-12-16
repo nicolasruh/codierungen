@@ -74,6 +74,20 @@ Eingabefeld mit Label **Daten**:
 - Negative Antworten und Rechnerübernahmen funktionieren in beiden Zahlenbasen. Hexwerte sind mathematische Werte mit Minus, etwa `-80` für −128, nicht das vorzeichenlos gelesene Bitmuster.
 - Padding bleibt linksseitiges Null-Padding, keine Vorzeichenerweiterung. Maßgeblich ist das erste Bit des vollständigen Blocks.
 
+### Festkommazahlen (Erweitert)
+
+- Gleiche Bitlängen und gleiches linksseitiges Null-Padding wie bei Ganzzahlen. Der Block wird in der Mitte geteilt; bei ungerader Bitzahl erhält der Ganzzahlteil das zusätzliche Bit.
+- Zweierkomplement mit negativem höchstem Stellenwert. Der vorzeichenbehaftete ganzzahlige Rohwert wird durch 2 hoch Anzahl Nachkommabits geteilt; alle Werte bleiben als exakte Brüche erhalten.
+- Bitfolge und Stellenwerttabelle markieren die Kommaposition; die Tabelle zeigt auch negative Zweierpotenzen und ihre exakten Werte in der gewählten Basis.
+- Automatische und interaktive Decodierung unterstützen negative Bruchzahlen in Dezimal und Hex, exakte Basiswechsel und Übernahme von Bruchergebnissen aus dem Rechner. Bei einem Bit gibt es keine Nachkommastelle.
+
+### Fließkommazahlen (Erweiterung)
+
+- Einfaches didaktisches Format, nicht IEEE 754: Die erste Blockhälfte ist die Mantisse, die zweite der Exponent; bei ungerader Bitzahl erhält die Mantisse das zusätzliche Bit. Blockgrößen 2 bis 8, 10, 16, 32 und 64 Bit; linksseitiges Null-Padding wie bei Ganzzahlen.
+- Beide Teile sind Zweierkomplementzahlen. Die Mantisse hat das Komma nach dem ersten Bit, ihr Wert liegt zwischen −1 und knapp unter 1. Der Exponent verschiebt das Komma um die entsprechende Anzahl Binärstellen: Wert = Mantisse · 2^Exponent.
+- Die Stellenwerttabelle trennt beide Teile. Eine unabhängige Verschiebungshilfe im Mantissenheader beginnt bei null und verändert nur die Mantissenstellenwerte, nicht die Bits oder den tatsächlichen Wert; sie reicht über den darstellbaren Exponentenbereich.
+- Bis 16 Bit unterstützen beide Modi und der Rechner exakte negative Bruchwerte und Basiswechsel. Bei 32 und 64 Bit ist nur der automatische Modus verfügbar; sehr große Werte und Stellenwerte erscheinen exakt in Potenzschreibweise, ohne riesige Zahlen auszurechnen. Es gibt keine implizite führende Eins, Bias, Rundung oder IEEE-Sonderwerte.
+
 ### Zeichen
 
 - ASCII und nationale Lerntabellen: 8 Bit je Zeichen.
@@ -161,7 +175,7 @@ Ein Wechsel der Codierung interpretiert dieselben ursprünglichen Daten neu.
 
 Schaltflächen mit einem lokalen SVG-Rechnersymbol und dem Label **Rechner** öffnen den Rechner direkt in der Aufgabenansicht, nicht als zusätzliches Overlay. Bits und vorhandene Stellenwerttabellen bleiben sichtbar; der Fokus liegt sofort im Formelfeld. Es ist immer nur ein Rechner geöffnet.
 
-- Ganzzahlen und UTF-8-Codepoints: Der Rechner ersetzt vorübergehend das rohe Antwortfeld.
+- Ganzzahlen, Festkommazahlen, Fließkommazahlen und UTF-8-Codepoints: Der Rechner ersetzt vorübergehend das rohe Antwortfeld.
 - Farben: Minimum/Maximum stehen unmittelbar unter dem Kanal-Slider bzw. Balken; rechts davon steht der eingestellte Rohwert vergrößert, daneben die Rechner-Schaltfläche nur als Symbol mit zugänglicher Beschriftung. Der Rechner erscheint direkt beim gewählten Kanal. Das Ergebnis setzt den Slider und aktualisiert Rohwert, Kanalgradienten und Farbvorschau. Der zulässige Kanalbereich wird geprüft, nicht stillschweigend begrenzt; das gilt auch für Graustufen und kleine Farbtiefen.
 - Zeichentabellen: Der Rechner steht neben der Bitsequenz. Übernahme markiert den berechneten Code, wählt ihn aber noch nicht aus. Ein Hinweis **„Code … markiert · zum Prüfen anklicken.“** fordert die manuelle Bestätigung. Erst dieser Klick prüft die Antwort. Markierungen bleiben pro Block und beim Basiswechsel erhalten.
 - Beim Wechsel zu einem anderen Kanal wird die vorherige Rechnung ohne Übernahme geschlossen. Übernahme, Schließen und Escape stellen die normale Aufgabenansicht wieder her; Escape schließt dabei nicht den Aufgabendialog.
@@ -182,7 +196,7 @@ Schaltflächen mit einem lokalen SVG-Rechnersymbol und dem Label **Rechner** öf
 
 [calculator.js](./calculator.js) und [calculator.css](./calculator.css) sind unabhängig von der Decodierungs- und Lernlogik. Das Stylesheet verwendet die Seitenfarbvariablen mit eigenen Ersatzwerten.
 
-`BitCalculator.createCalculator({ base, onBaseChange, onAccept, onClose })` erzeugt einen Inline-Bereich mit eigener Radio-Gruppe. `open(container, expression, maximum, allowNegative)` hängt ihn in einen vorhandenen Container ein; die optionale Obergrenze ist eine nichtnegative `BigInt`-Zahl. `allowNegative` erlaubt bei `true` negative Ganzzahlübernahmen und ist standardmäßig `false`; die Anwendung aktiviert es ausschließlich für vorzeichenbehaftete Ganzzahlen. `mount(container)` versetzt denselben Rechner bei DOM-Neudarstellung, ohne die Rechnung zu verlieren. `setBase(base)`, `close()` und `destroy()` steuern die Instanz. `onBaseChange` koppelt andere Oberflächen; `setBase` löst diesen Callback nicht erneut aus. `onAccept` erhält den Ergebnistext in der gewählten Basis vor dem Schließen; der optionale `onClose`-Callback stellt die normale Aufgabenansicht wieder her. Die Anwendung verwendet eine Instanz mit jeweils genau einem Rechenziel.
+`BitCalculator.createCalculator({ base, onBaseChange, onAccept, onClose })` erzeugt einen Inline-Bereich mit eigener Radio-Gruppe. `open(container, expression, maximum, allowNegative, allowFraction)` hängt ihn in einen vorhandenen Container ein; die optionale Obergrenze ist eine nichtnegative `BigInt`-Zahl. `allowNegative` erlaubt negative Übernahmen, `allowFraction` Bruchwerte; beide sind standardmäßig `false`. Fest- und Fließkommaaufgaben erlauben beides, vorzeichenbehaftete Ganzzahlen nur negative Ganzzahlen. `mount(container)` versetzt denselben Rechner bei DOM-Neudarstellung, ohne die Rechnung zu verlieren. `setBase(base)`, `close()` und `destroy()` steuern die Instanz. `onBaseChange` koppelt andere Oberflächen; `setBase` löst diesen Callback nicht erneut aus. `onAccept` erhält den Ergebnistext in der gewählten Basis vor dem Schließen; der optionale `onClose`-Callback stellt die normale Aufgabenansicht wieder her. Die Anwendung verwendet eine Instanz mit jeweils genau einem Rechenziel.
 
 `evaluate(expression, base)` und `convertExpression(expression, from, to)` sind ohne DOM als CommonJS-Export testbar. Ungültige Formeln liefern einen ausdrücklichen Fehlerzustand; Programmierfehler werden nicht verschluckt.
 
@@ -283,8 +297,7 @@ Erst später kommt oberhalb der Codierungsauswahl ein Wähler **Einfache Codieru
 Vorgesehen:
 
 - Gemeinsame Gruppierung der Erweiterungen; vorzeichenbehaftete Ganzzahlen im Zweierkomplement sind bereits direkt auswählbar.
-- Festkommazahlen mit sichtbarer Aufteilung in Ganzzahl-/Nachkommabits und nachvollziehbarer Skalierung; konkrete Formate und Vorzeichenregel noch festlegen.
-- Fließkommazahlen, beispielsweise IEEE 754, mit Vorzeichen, Exponent, Mantisse, Rundung und Sonderwerten; konkrete Formate noch festlegen.
+- Weitere Fließkommaformate, beispielsweise IEEE 754 mit Rundung und Sonderwerten, sind noch nicht festgelegt.
 - Für jede Erweiterung beide Modi und passende Detailansichten.
 
 Diese Funktionen sind nicht Bestandteil des ersten MVP.
@@ -309,7 +322,7 @@ Falsche und richtige Antworten erhalten unmittelbares Feedback; bei neuen Farbau
 
 Der Fortschritt wird ohne Konto ausschließlich im `localStorage` des jeweiligen Browserprofils gespeichert und kann zurückgesetzt werden. Geräteübergreifende Synchronisierung ist nicht vorgesehen.
 
-In den Stellenwerttabellen der Übung stehen Potenz und dezimaler Wert einzeilig; die Ziffern der Zielbasis erscheinen als Fragezeichen. Über der Zeichentabelle stehen die dezimalen Startpositionen von Ziffern, Groß- und Kleinbuchstaben.
+In den Stellenwerttabellen der Übung stehen Potenz und dezimaler Wert einzeilig; die Ziffern der Zielbasis erscheinen als Fragezeichen. Über der Zeichentabelle stehen die Startpositionen von Ziffern, Groß- und Kleinbuchstaben und bei Windows-1252 ein Hinweis zur zweiten Tabellenhälfte. Beim Öffnen der Zeichenhilfe beginnt die sichtbare Liste bei Position 64.
 
 Ziel ist der Übergang vom unterstützten Erarbeiten zum selbstständigen Lösen einfacher Prüfungsaufgaben ohne Tools. Die vorhandene Decodierungslogik und wiederverwendbare Module sollen genutzt werden; Übungsseite und bestehender interaktiver App-Modus bleiben dabei unterschiedliche Lernangebote.
 
@@ -333,7 +346,7 @@ Die HTML-Seiten lassen sich direkt ohne lokalen Webserver öffnen (`file://`). D
 
 ## Implementierter Stand
 
-Die ersten vierzehn Iterationen des Visualisierers sind umgesetzt: automatischer und standardmäßig interaktiver Modus, direkte Blockdetails, blockweiser Lernmodus, die vereinbarten Parameter, UTF-8, gut unterscheidbare Modusfarbschemata sowie Stellenwertformeln und ein wiederverwendbarer Inline-Rechner für Zahlen, Farbkanäle und Zeichencodes. Die aktuelle Visualisierer-Oberfläche ergänzt klarere Kanalregler, Blockzustände und einen ausdrücklichen Aufgabenabschluss sowie CMY und Ganzzahlen mit Vorzeichen. Die Übungsseite bietet vier Themenbereiche mit lokalem Lernfortschritt, einer stufenabhängigen Punktewertung und direkt verlinkbaren Aufgaben sowie drei unabhängige Zeit-Challenges. Weitere UTF-Oberflächenüberarbeitung, Fest-/Fließkommazahlen, eine gemeinsame Erweiterungsgruppierung und die Feinjustierung der Übungsstufen bleiben geplant. UTF-16 ist optional; die Symboltabelle bleibt zurückgestellt.
+Die ersten vierzehn Iterationen des Visualisierers sind umgesetzt: automatischer und standardmäßig interaktiver Modus, direkte Blockdetails, blockweiser Lernmodus, die vereinbarten Parameter, UTF-8, gut unterscheidbare Modusfarbschemata sowie Stellenwertformeln und ein wiederverwendbarer Inline-Rechner für Zahlen, Farbkanäle und Zeichencodes. Die aktuelle Visualisierer-Oberfläche ergänzt klarere Kanalregler, Blockzustände und einen ausdrücklichen Aufgabenabschluss sowie CMY, Ganzzahlen mit Vorzeichen, Festkommazahlen und ein didaktisches Fließkommaformat. Die Übungsseite bietet vier Themenbereiche mit lokalem Lernfortschritt, einer stufenabhängigen Punktewertung und direkt verlinkbaren Aufgaben sowie drei unabhängige Zeit-Challenges. Weitere UTF-Oberflächenüberarbeitung, eine gemeinsame Erweiterungsgruppierung und die Feinjustierung der Übungsstufen bleiben geplant. UTF-16 ist optional; die Symboltabelle bleibt zurückgestellt.
 
 ### Start und Bedienung
 

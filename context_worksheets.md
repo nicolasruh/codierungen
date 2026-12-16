@@ -49,7 +49,7 @@ Auf Leicht, Mittel und Schwer stehen je nach Aufgabenstellung Hilfsmittel zur Ve
 
 - **Binärzahlen und Zahlensysteme:** Stellenwerttabelle zum gegebenen Wert mit einzeiligen Basis-Potenzen und dezimalen Stellenwerten; für eine nichtdezimale Zielbasis zusätzlich deren Stellenwerte mit Fragezeichen statt Lösungsziffern. Der Dezimal-/Hexadezimalrechner bleibt verfügbar und dient bei anderen Basen der Stellenwertrechnung.
 - **Farben:** drei RGB-Regler mit Farbvorschau. Nur auf Leicht sind Kanalwerte und Grenzen hexadezimal beschriftet.
-- **Zeichen:** sortierte Zeichentabelle mit Dezimal- und Hexwerten, auf Leicht und Mittel zusätzlich mit Binärwerten; ein Hinweis nennt die dezimalen Startpositionen von Ziffern, Gross- und Kleinbuchstaben.
+- **Zeichen:** sortierte Zeichentabelle mit Dezimal- und Hexwerten, auf Leicht und Mittel zusätzlich mit Binärwerten; ein Hinweis nennt die Startpositionen von Ziffern, Gross- und Kleinbuchstaben und erklärt bei Windows-1252 die zweite Tabellenhälfte. Beim Öffnen beginnt die sichtbare Liste bei Position 64.
 
 Hilfsmittel übernehmen keine Ergebnisse in die Antwort. Sie schliessen sich beim Prüfen. In der Aufgabenkarte führt bei passenden Aufgaben „??“ mit erklärendem Tooltip zum Visualisierer mit den Aufgabenwerten; bei Zahlensystemaufgaben entfällt dieser Link. Vor dem Wechsel wird für die Rücknavigation eine neue Aufgabe vorbereitet. Der Übersichtslink „Codierungen interaktiv“ öffnet den interaktiven Visualisierer ohne Werteübernahme.
 

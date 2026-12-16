@@ -141,6 +141,7 @@
 
   function format(value, base) {
     assertBase(base);
+    value = fraction(value.numerator, value.denominator);
     const digits = number => number.toString(base).toUpperCase();
     if (value.denominator === 1n) return digits(value.numerator);
     const radix = BigInt(base);
@@ -231,6 +232,7 @@
     let opener = null;
     let maximum = null;
     let negativesAllowed = false;
+    let fractionsAllowed = false;
     let result;
     let conversionError = "";
     function update() {
@@ -238,12 +240,13 @@
       input.setAttribute("aria-invalid", String(!!input.value && !result.valid));
       input.dataset.status = !input.value ? "empty" : result.valid ? "valid" : "invalid";
       output.textContent = result.text;
-      accept.disabled = !result.valid || result.value.denominator !== 1n || (!negativesAllowed && result.value.numerator < 0n);
+      accept.disabled = !result.valid || (!fractionsAllowed && result.value.denominator !== 1n) || (!negativesAllowed && result.value.numerator < 0n);
       const exceedsRange = result.valid && maximum !== null && result.value.numerator > maximum * result.value.denominator;
       if (exceedsRange) accept.disabled = true;
       message.textContent = conversionError || (!result.valid ? result.message : accept.disabled
         ? exceedsRange ? `Ergebnis höchstens ${maximum.toString(base).toUpperCase()} (Basis ${base}).`
-          : negativesAllowed ? "Für diese Aufgabe eine ganze Zahl übernehmen." : "Für diese Aufgabe eine nichtnegative ganze Zahl übernehmen." : "");
+          : fractionsAllowed ? "Für diese Aufgabe eine nichtnegative Zahl übernehmen."
+            : negativesAllowed ? "Für diese Aufgabe eine ganze Zahl übernehmen." : "Für diese Aufgabe eine nichtnegative ganze Zahl übernehmen." : "");
     }
     function setBase(next) {
       assertBase(next);
@@ -287,8 +290,7 @@
         update();
         input.focus();
       } else if (button.hasAttribute("data-accept")) {
-        const value = result.value.numerator.toString(base).toUpperCase();
-        onAccept(value);
+        onAccept(result.text);
         close();
       }
     });
@@ -310,11 +312,12 @@
     setBase(base);
     return {
       mount(container) { container.append(panel); },
-      open(container, expression = "", limit = null, allowNegative = false) {
+      open(container, expression = "", limit = null, allowNegative = false, allowFraction = false) {
         if (limit !== null && (typeof limit !== "bigint" || limit < 0n)) throw new RangeError("Die Obergrenze muss eine nichtnegative BigInt-Zahl sein.");
         opener = document.activeElement;
         maximum = limit;
         negativesAllowed = allowNegative;
+        fractionsAllowed = allowFraction;
         input.value = normalize(expression);
         conversionError = "";
         container.append(panel);
@@ -329,7 +332,7 @@
     };
   }
 
-  const api = { evaluate, convertExpression, createCalculator };
+  const api = { evaluate, format, convertExpression, createCalculator };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.BitCalculator = api;
 })(globalThis);
