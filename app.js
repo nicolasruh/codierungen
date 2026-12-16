@@ -669,5 +669,29 @@
     if (backdropPointerId !== null && isBackdrop(event)) closeDialog();
     backdropPointerId = null;
   });
+  function initializeFromQuery() {
+    const params = new URLSearchParams(window.location.search);
+    const taskLabel = params.get("taskLabel");
+    if (taskLabel) {
+      const sourceValue = params.get("value");
+      const sourceLabel = params.get("valueLabel") || "Gegeben";
+      $("task-context").textContent = `Übungsaufgabe: ${taskLabel}${sourceValue === null ? "" : ` · ${sourceLabel}: ${sourceValue}`}`;
+      $("task-context").hidden = false;
+    }
+    if (!params.has("bits")) return;
+    const encoding = params.get("encoding");
+    if (["integer", "character", "color"].includes(encoding)) $("encoding").value = encoding;
+    const integerSize = Number(params.get("integerSize"));
+    if (D.INTEGER_SIZES.includes(integerSize)) $("integer-size").value = String(integerSize);
+    const charset = params.get("charset");
+    if (charset && Object.hasOwn(D.CHARSETS, charset)) $("charset").value = charset;
+    const colorDepth = Number(params.get("colorDepth"));
+    if (Number.isInteger(colorDepth) && colorDepth >= 1 && colorDepth <= 24) $("color-depth").value = String(colorDepth);
+    const colorSpace = params.get("colorSpace");
+    if (["rgb", "cmy", "hsb", "lab"].includes(colorSpace)) $("color-space").value = colorSpace;
+    $("data").value = params.get("bits");
+  }
+
+  initializeFromQuery();
   rebuild();
 })();

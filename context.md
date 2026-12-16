@@ -60,7 +60,7 @@ Eingabefeld mit Label **Daten**:
 
 - Vorzeichenlose Interpretation; auch der Wert null ist darstellbar.
 - Standard: 8 Bit je Zahl.
-- Wählbare Blockgrößen: 1 bis 8 sowie 16, 32 und 64 Bit.
+- Wählbare Blockgrößen: 1 bis 8 sowie 10, 16, 32 und 64 Bit.
 - Ausgabe ohne Genauigkeitsverlust.
 - Details: Bits, binäre Stellenwerte und Summe der aktiven Stellenwerte.
 - Stellenwerte erscheinen je Tabellenzelle zweizeilig: oben die Potenzformel, darunter der Wert mit Basis als Subscript, beispielsweise 2⁷ und 128₁₀. Auch Exponenten folgen dem Basisschalter, damit die Formel direkt in den Rechner passt: 2ᴬ = 400₁₆ entspricht 2¹⁰ = 1024₁₀.
@@ -295,17 +295,27 @@ Die bestehende UTF-8-Oberfläche soll überarbeitet werden. Präfixe, Nutzbits, 
 
 ### Eigene Übungsseite
 
-Geplant ist eine separate, vollständig clientseitige Übungsseite mit auswählbaren, vorgegebenen Aufgabenstellungen. Jede Aufgabe behandelt genau einen Block mit eindeutig vorgegebener Codierung und den nötigen Parametern. Neben der Decodierung sind Rückwärtsaufgaben vorgesehen, beispielsweise die acht ASCII-Bits zum Zeichen A zu bestimmen.
+Die separate, vollständig clientseitige Übungsseite in `practice.html` gliedert die Übersicht in die Bereiche **Binärzahlen**, **Weitere Zahlensysteme**, **Farbe** und **Zeichen**. Die beiden Aufgabenstellungen der weiteren Zahlensysteme wählen bei jeder Aufgabe eine Umrechnungsrichtung: Dezimal ↔ Hexadezimal oder Dezimal ↔ eine Basis von 3 bis 8. Die Aufgabenüberschrift zeigt die tatsächlich gewählte Richtung. Alte Direktlinks für Basis 2 und für Umrechnungen zwischen zwei nichtdezimalen Basen bleiben gültig. Die übrigen Bereiche bieten beide Richtungen als separate Aufgabenstellungen an. Jede Aufgabe enthält die für ihre Lösung benötigten Angaben.
 
-Die Antwort wird selbst eingegeben oder bei passenden Aufgaben angeklickt, etwa durch Auswahl der richtigen von vier Farben. Prüfung und Feedback beziehen sich auf diese eigene Antwort. Optional lassen sich Hilfsmittel wie der Rechner oder die gesamte Visualisierer-Oberfläche zuschalten, um das Ergebnis herzuleiten. Anders als bei der Rechnerübernahme im bestehenden App-Aufgabendialog erfolgt keine automatische Übertragung in die Übungsantwort: Diese muss weiterhin selbst eingetragen bzw. ausgewählt werden.
+Die Stufen heissen **Novize, Padawan, Jedi, Obi Wan Kenobi, Yoda, Luke Skywalker und Darth Vader**. Der Abstand zur nächsten Stufe beträgt bei Binärzahlen fünf Punkte, in allen anderen Bereichen drei Punkte pro Aufgabenstellung. Die Übersicht zeigt die niedrigere Stufe der beiden Aufgabenstellungen eines Bereichs und nennt im Tooltip die nächste Schwelle. Beim nächsten Besuch der Übersicht feiern Lichtschwerter, Sterne, Yoda, X-Wing und Todesstern die erreichten Stufen nacheinander; ein Klick auf die Bewertung spielt die aktuelle Animation erneut ab. Währenddessen ist der Tooltip ausgeblendet. Nach der Todesstern-Animation werden Punkte und Aufgabenhistorie dieses Bereichs zurückgesetzt und ein Hinweis angezeigt; andere Bereiche bleiben erhalten. Bereits vor der Umstellung auf Darth-Vader-Niveau erreichte Bereiche bleiben geschützt und werden erst nach ausdrücklichem Start einer neuen Runde zurückgesetzt. Bei reduzierter Bewegung werden die Animationen übersprungen.
+
+Die Aufgabenansicht zeigt die Stufe der jeweiligen Aufgabenstellung neben ihrem Punktestand. Ab Padawan pulsiert dieser, ab Jedi wackelt er zusätzlich und ab Obi Wan Kenobi dreht er sich periodisch. Den sieben Stufen entsprechen **Leicht, Mittel, Schwer, Schwer+, Schwer++, Schwer+++ und Schwer ☠**; die empfohlene Schwierigkeit steigt mit dem jeweiligen Aufgabenpunktestand und wird für die nächste Aufgabe automatisch eingestellt. Direktlinks (`exercise`, `level`, `seed`, Aufgabenformat `v`) können weiterhin bewusst eine andere Schwierigkeit wählen.
+
+Jede konkrete Aufgabe kann höchstens einmal Punkte geben, und zwar maximal einen Punkt. Für jede Stufe unter der Empfehlung halbiert sich der mögliche Punktwert; jeder falsche Versuch halbiert ihn erneut. Das Einblenden der Hilfsmittel halbiert den Wert für diese konkrete Aufgabe ebenfalls einmal; der Visualisierer führt zu keinem Abzug. Ab Schwer+ ersetzen Timer die Hilfsmittel: Nach 12/8/8 Sekunden beginnt ein gleich langer Zeitraum, in dem der Punktwert schrittweise um je 10 % des ursprünglichen Werts sinkt. Schwer ☠ bietet vier Sekunden ohne Abzugsphase. Nach Ablauf werden null Punkte angezeigt und die Schaltfläche für die manuell auszulösende nächste Aufgabe fokussiert. Der Timer läuft auch nach einem Neuladen anhand seiner gespeicherten Startzeit weiter.
+
+Neue Binärzahlaufgaben verwenden 4/8/10 Bit; alte Direktlinks mit 16 Bit bleiben gültig. Dezimal-Hexadezimal-Aufgaben verwenden Werte mit genau einer, zwei oder drei Hexstellen; bei den anderen Basisumrechnungen sind die Werte dezimal ein-, zwei- oder dreistellig. Zeichenaufgaben verwenden 8-Bit-Windows-1252 (ASCII mit deutscher Erweiterung): leicht Groß- und Kleinbuchstaben einschließlich Umlauten, mittel und schwer zusätzlich gebräuchliche Ziffern und Sonderzeichen. Neue Farbaufgaben verwenden 24-Bit-RGB und stellen auf Leicht/Mittel Hexwerte, auf Schwer Binärwerte dar. Die Farbeingabe erfolgt per Farbwähler beziehungsweise sechsstelliger Hex- oder 24-stelliger Binäreingabe. Pro RGB-Kanal sind höchstens 50, 29 beziehungsweise 14 Einheiten Abweichung zulässig. Direktlinks auf ältere Farbaufgaben behalten ihr bisheriges Format.
+
+Falsche und richtige Antworten erhalten unmittelbares Feedback; bei neuen Farbaufgaben werden Ziel- und Eingabefarbe sowie die numerischen Abweichungen aller Kanäle angezeigt. Nach korrekter Prüfung liegt der Fokus auf der Aktion für die nächste Aufgabe und nach deren Auswahl auf der Eingabe. Die nächste Aufgabe verwendet einen anderen Wert als die vorherige. Ein falscher Binärwert mit falscher Länge erhält einen entsprechenden Hinweis. Das Hilfsmittel schließt sich beim Prüfen: Binär- und Zahlensystemaufgaben bieten den Dezimal-/Hexadezimalrechner; für andere Basen dient er der Stellenwertrechnung. Zeichenaufgaben bieten eine sortierte ASCII-/Windows-1252-Liste mit Dezimal- und Hexadezimalwerten und auf Leicht/Mittel zusätzlich Binärwerten, neue Farbaufgaben drei RGB-Regler mit Farbvorschau und nur auf Leicht mit Hexbeschriftung. Die Regler übernehmen ihre Werte nicht in die Antwort. In der Übersicht öffnet der Link „Codierungen interaktiv“ den Visualisierer ohne Aufgabenwerte; bei passenden Aufgaben öffnet eine Schaltfläche ihn im selben Fenster mit passenden Bits, Codierung, Aufgabenrichtung und gegebenem Wert. Rechnerergebnisse werden nicht automatisch als Übungsantwort übernommen.
+
+Der Fortschritt wird ohne Konto ausschließlich im `localStorage` des jeweiligen Browserprofils gespeichert und kann zurückgesetzt werden. Geräteübergreifende Synchronisierung ist nicht vorgesehen.
 
 Ziel ist der Übergang vom unterstützten Erarbeiten zum selbstständigen Lösen einfacher Prüfungsaufgaben ohne Tools. Die vorhandene Decodierungslogik und wiederverwendbare Module sollen genutzt werden; Übungsseite und bestehender interaktiver App-Modus bleiben dabei unterschiedliche Lernangebote.
 
+Binär ↔ Hexadezimal kann gegebenenfalls ebenfalls ergänzt werden. Konkrete Wertebereiche und Beispiele für die Schwierigkeit sollen nach Erprobung feinjustiert werden.
+
 ### Zeit-Challenges
 
-Für geeignete Aufgaben sind kurze Runden mit zufällig gewählten Einzelblock-Aufgaben ohne Hilfsmittel vorgesehen, insbesondere Binär → Dezimal, Dezimal → Binär und Farben raten. Ziel ist eine möglichst schnelle korrekte Bearbeitung; Zeit und Korrektheit werden lokal erfasst.
-
-Offen bleiben die Einbindung als eigener Bereich oder als Modus der Übungsseite, die Rundengröße (Vorschlag: etwa fünf Aufgaben), eine mögliche Steigerung der Schwierigkeit und der Umgang mit falschen Antworten. Diese Punkte sind vor der Umsetzung abzustimmen, nicht als bereits festgelegte Regeln zu behandeln.
+Unterhalb der Übungsbereiche führt ein eigenständig gestalteter Abschnitt zu drei separaten Challenges ohne Hilfsmittel oder Punkte. Dez2Bin umfasst sechs zunehmende Dezimalzahlen, deren acht Binärziffern angeklickt werden. Farben raten und Zeichen raten umfassen je zehn Aufgaben mit zunehmend vielen, ähnlicheren Optionen. Die Zeichenwerte werden dezimal, hexadezimal und binär angezeigt und verwenden die vorhandene Windows-1252-Zeichentabelle. Jede richtige Antwort öffnet automatisch die nächste Aufgabe und wird mit Ton und Sternchen gefeiert; der Abschluss erhält einen eigenen Ping. Bei reduzierter Bewegung entfällt die Animation. Falsche Auswahlantworten lassen sich wiederholen und erhöhen die Aufgaben- und Gesamtzeit jeweils um eine Sekunde. Nach dem Abschluss bleibt die Gesamtzeit bis zum Neustart stehen. Challenge-Runden verändern den gespeicherten Lernstand nicht und werden nicht gespeichert.
 
 ## Didaktische Leitlinien
 
@@ -317,11 +327,11 @@ Offen bleiben die Einbindung als eigener Bereich oder als Modus der Übungsseite
 
 ## Bestätigter Betrieb
 
-Die HTML-Datei lässt sich direkt ohne lokalen Webserver öffnen (`file://`). Dafür werden klassische lokale JavaScript-Dateien verwendet, deren Verantwortlichkeiten dennoch getrennt sind. Es sind keine weiteren fachlichen Entscheidungen für die ersten vier Iterationen offen.
+Die HTML-Seiten lassen sich direkt ohne lokalen Webserver öffnen (`file://`). Dafür werden klassische lokale JavaScript-Dateien verwendet, deren Verantwortlichkeiten dennoch getrennt sind. Die Übungsseite speichert den Lernstand ausschließlich lokal.
 
 ## Implementierter Stand
 
-Die ersten vierzehn Iterationen sind umgesetzt: automatischer und standardmäßig interaktiver Modus, direkte Blockdetails, blockweiser Lernmodus, die vereinbarten Parameter, UTF-8, gut unterscheidbare Modusfarbschemata sowie Stellenwertformeln und ein wiederverwendbarer Inline-Rechner für Zahlen, Farbkanäle und Zeichencodes. Die aktuelle Oberfläche ergänzt klarere Kanalregler, Blockzustände und einen ausdrücklichen Aufgabenabschluss sowie CMY und Ganzzahlen mit Vorzeichen. Einzelblöcke nutzen die volle Informationsbreite ohne Fortschrittszähler; offene Aufgaben erhalten einen roten Textstatus. Ergänzt sind zweizeilige Stellenwerte, hervorgehobene Ergebnisse und eine direkt auswählbare, responsive Unicode-Ansicht ohne internes Scrolling. Weitere UTF-Oberflächenüberarbeitung, Fest-/Fließkommazahlen, eine gemeinsame Erweiterungsgruppierung, Übungsseite und Zeit-Challenges sind geplante spätere Schritte. UTF-16 ist optional; die Symboltabelle bleibt zurückgestellt.
+Die ersten vierzehn Iterationen des Visualisierers sind umgesetzt: automatischer und standardmäßig interaktiver Modus, direkte Blockdetails, blockweiser Lernmodus, die vereinbarten Parameter, UTF-8, gut unterscheidbare Modusfarbschemata sowie Stellenwertformeln und ein wiederverwendbarer Inline-Rechner für Zahlen, Farbkanäle und Zeichencodes. Die aktuelle Visualisierer-Oberfläche ergänzt klarere Kanalregler, Blockzustände und einen ausdrücklichen Aufgabenabschluss sowie CMY und Ganzzahlen mit Vorzeichen. Die Übungsseite bietet vier Themenbereiche mit lokalem Lernfortschritt, einer stufenabhängigen Punktewertung und direkt verlinkbaren Aufgaben sowie drei unabhängige Zeit-Challenges. Weitere UTF-Oberflächenüberarbeitung, Fest-/Fließkommazahlen, eine gemeinsame Erweiterungsgruppierung und die Feinjustierung der Übungsstufen bleiben geplant. UTF-16 ist optional; die Symboltabelle bleibt zurückgestellt.
 
 ### Start und Bedienung
 
@@ -333,6 +343,8 @@ Die ersten vierzehn Iterationen sind umgesetzt: automatischer und standardmäßi
 6. Alternativ **Automatisch** wählen, um nur diesen Block zu lösen.
 7. Nach dem Lösen optional zum nächsten offenen Block springen.
 
+Für Übungen [practice.html](./practice.html) direkt öffnen oder im Visualisierer **Zur Übungsseite** wählen. Über einen der vier Bereiche eine Aufgabenstellung oder darunter eine Challenge starten. Die URL einer Übungsaufgabe enthält Richtung, Schwierigkeitsgrad und einen stabilen Aufgabenschlüssel, damit sie geteilt und wieder geöffnet werden kann. Der Browser speichert Fortschritt nur lokal.
+
 Der Dezimal/Hex-Schalter gilt für Rohwerte, Tabellenindizes, Ganzzahlergebnisse und numerische Antworten. Zusätzliche physikalische Farbhinweise bleiben ausdrücklich als Dezimalwerte mit Basis 10 gekennzeichnet. Aufgaben verraten weder das erwartete Ergebnis noch die korrekte Tabellenmarkierung; die Farb-Vorschau basiert allein auf den eigenen Sliderwerten.
 
 ### Dateiaufteilung
@@ -342,9 +354,12 @@ Der Dezimal/Hex-Schalter gilt für Rohwerte, Tabellenindizes, Ganzzahlergebnisse
 - [decoder.js](./decoder.js): Validierung, Padding, Codierungsregister, BigInt, Zeichentabellen und Farbumrechnung.
 - [learning.js](./learning.js): blockweise Entwürfe, Antwortprüfung, Fortschritt und einzelne Automatisierung.
 - [app.js](./app.js): DOM-Darstellung, Einstellungen, Beispiele, Aufgaben-/Detaildialoge und Bedienereignisse.
+- [practice.html](./practice.html), [practice.css](./practice.css): lokale Übungsübersicht und Aufgabenansicht.
+- [practice.js](./practice.js), [practice-app.js](./practice-app.js): Aufgabengenerierung, Prüfung, Fortschritt, localStorage und Übungsoberfläche.
 - [calculator.js](./calculator.js), [calculator.css](./calculator.css): wiederverwendbarer Inline-Rechner mit exakter Rechenlogik und einstellbarer Ergebnisobergrenze.
 - [decoder.test.js](./decoder.test.js): Tests der Decodierungslogik und Lernzustände ohne zusätzliche Abhängigkeiten.
 - [calculator.test.js](./calculator.test.js): Rechenregeln, genaue Brüche, Basisumrechnung und Ressourcengrenzen.
+- [practice.test.js](./practice.test.js): sechs Aufgabenrichtungen, reproduzierbare Aufgaben, Punkteabzüge, Bereichssicherheit und lokale Fortschrittslogik.
 
 Die Logikdateien sind sowohl als lokale Browser-Scripts als auch für Node-Tests nutzbar. Für neue Codierungen dient `BitDecoder.encodings` als Register; passende Oberflächen, Aufgaben und Erklärungen werden für den neuen Typ ergänzt.
 
@@ -372,15 +387,18 @@ Im Projektordner ausführen:
 
 ```sh
 node --test decoder.test.js calculator.test.js
+node --test practice.test.js
 node --check app.js
 node --check calculator.js
+node --check practice.js
+node --check practice-app.js
 ```
 
 Node ist ausschließlich für Entwicklungstests erforderlich, nicht zum Benutzen der Anwendung.
 
 Geprüfter Stand:
 
-- 39 erfolgreiche Testgruppen, einschließlich sämtlicher Kombinationen aus Eingabelängen 0–64 und Blockgrößen 1–64.
+- Automatische Tests decken unter anderem die sechs Richtungs-Aufgaben, Abzüge, Bereichsschwellen, Meilenstein-Warteschlange, alte Direktlinks, Speicherung und Reset ab.
 - Browser: Erweiterungen am Ende der Auswahl, Padding-Farben je Modus, fette Ergebnisse und zweizeilige Dez/Hex-Stellenwerte einschließlich negativem höchsten Stellenwert. Unicode-Auswahl ohne automatische Prüfung, Enter/Seitengrenzen, Basiswechsel, Rechnerabbruch, Surrogat-Platzhalter und sichtbare Eingabe/Prüfung ohne internes Raster-Scrolling sind bei Desktopbreite und 360 Pixeln geprüft.
 - Browser: Einzelblöcke füllen die Informationsbreite ohne Fortschrittszähler; Mehrfachblöcke behalten Layout und Fortschritt. Roter offener Status ohne Rahmen, Hintergrund oder Padding, Wechsel über Daten/Blockgröße, UTF-8-Codepoints und Fehler sowie beide Modi bei 360 Pixeln geprüft.
 - Vorzeichenbehaftete Ganzzahlen: Grenzwerte aller erlaubten Blockgrößen, sämtliche Bitmuster bis acht Bit, Null-Padding, negative Dez/Hex-Antworten und werttreue Entwürfe beim Basiswechsel.

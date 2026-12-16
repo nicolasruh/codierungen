@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="de" data-mode="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Üben · Bit für Bit</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="calculator.css">
+  <link rel="stylesheet" href="practice.css">
+  <script src="decoder.js" defer></script>
+  <script src="calculator.js" defer></script>
+  <script src="practice.js" defer></script>
+  <script src="practice-app.js" defer></script>
+</head>
+<body>
+  <main class="shell practice-shell">
+    <header class="masthead">
+      <div>
+        <span id="overview-brand" class="brand-link">Bit für Bit<span class="accent">.</span></span>
+        <a id="task-brand" class="brand-link" href="index.html" hidden>Bit für Bit<span class="accent">.</span></a>
+        <p class="subtitle">Üben · Von Daten zu Informationen</p>
+      </div>
+      <a id="overview-visualizer-link" class="text-link" href="index.html">Codierungen interaktiv</a>
+    </header>
+
+    <p id="storage-error" class="feedback error" role="alert" hidden></p>
+
+    <section id="overview-view">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Dein Lernbereich</p>
+          <h1>Übersicht</h1>
+        </div>
+      </div>
+      <p class="intro">Wähle ein Thema und übe in deinem Tempo. Übe möglichst mit allen Arten von Aufgabenstellungen.</p>
+      <div id="task-areas" class="area-list" aria-label="Übungsbereiche"></div>
+      <div class="overview-actions">
+        <p id="overview-status" class="feedback" role="status" hidden></p>
+        <button id="reset-progress" type="button" class="quiet-button">Lernstand zurücksetzen</button>
+      </div>
+      <section class="challenges-overview" aria-labelledby="challenges-title">
+        <p class="eyebrow">Bereit für eine Runde?</p>
+        <h2 id="challenges-title">Challenges</h2>
+        <p>Spiele gegen die Zeit – ganz unabhängig von deinem Lernstand und ohne Punkte.</p>
+        <div class="challenge-links">
+          <a href="challenge-dez2bin.html">Dez2Bin <span aria-hidden="true">→</span></a>
+          <a href="challenge-farben.html">Farben raten <span aria-hidden="true">→</span></a>
+          <a href="challenge-zeichen.html">Zeichen raten <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+    </section>
+
+    <section id="task-view" hidden aria-labelledby="task-title">
+      <nav class="task-navigation" aria-label="Übungsnavigation">
+        <a class="text-link" href="practice.html">← Zur Aufgabenauswahl</a>
+      </nav>
+      <article class="panel task-panel">
+        <div class="section-heading">
+          <div>
+            <p id="task-category" class="eyebrow"></p>
+            <h1 id="task-title"></h1>
+          </div>
+          <a id="visualizer-link" class="visualizer-button" href="index.html">
+            <strong>Du weisst nicht, wie das geht?</strong>
+            Vorgehen interaktiv nachvollziehen
+          </a>
+        </div>
+        <div class="difficulty-guidance">
+          <div>
+            <div class="exercise-score-line"><p id="exercise-score" class="exercise-score"></p><span id="exercise-rank" class="exercise-rank"></span></div>
+            <p id="difficulty-recommendation" class="difficulty-recommendation"></p>
+            <p id="reward-preview" class="reward-preview"></p>
+          </div>
+          <label for="task-difficulty">Schwierigkeit
+          <select id="task-difficulty"></select>
+          </label>
+        </div>
+        <p id="task-prompt" class="task-prompt"></p>
+        <p id="task-encoding" class="task-encoding"></p>
+        <div id="task-value" class="task-value"></div>
+
+        <form id="answer-form" novalidate>
+          <label id="answer-label" for="answer-input"></label>
+          <input id="answer-input" type="text" autocomplete="off" spellcheck="false">
+          <div id="color-picker-control" hidden>
+            <label for="color-picker">Deine Farbe</label>
+            <input id="color-picker" type="color" value="#000000">
+          </div>
+          <fieldset id="color-answer" class="color-answer" hidden>
+            <legend>Wähle die passende Farbe</legend>
+            <div id="color-choices" class="color-choices"></div>
+          </fieldset>
+          <div class="exercise-actions">
+            <button id="check-answer" class="primary" type="submit">Prüfen</button>
+            <button id="new-task" type="button">Neue Aufgabe →</button>
+          </div>
+        </form>
+
+        <p id="answer-feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+        <div id="color-feedback" class="color-feedback" role="status" aria-live="polite" aria-label="Farbvergleich" hidden></div>
+      </article>
+
+      <details id="helper-panel" class="helper-panel">
+        <summary>Hilfsmittel einblenden (reduzierte Punktzahl)</summary>
+        <p class="muted">Das Einblenden halbiert den Punktwert dieser Aufgabe.</p>
+        <div id="calculator-help" hidden>
+          <p id="calculator-help-description" class="muted"></p>
+          <div id="calculator-container"></div>
+        </div>
+        <div id="character-help" hidden>
+          <h2 id="character-table-title"></h2>
+          <div class="practice-table-scroll" tabindex="0" role="region" aria-labelledby="character-table-title">
+            <table class="practice-character-table">
+              <thead><tr id="character-table-head"></tr></thead>
+              <tbody id="character-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="color-help" hidden>
+          <p id="color-help-description" class="muted"></p>
+          <div id="color-sliders"></div>
+          <div id="color-helper-preview" class="color-preview" role="img" aria-label="Farbvorschau der Hilfsregler"></div>
+        </div>
+      </details>
+      <div id="task-timer" class="helper-panel task-timer" hidden>
+        <h2>Zeit</h2>
+        <p id="timer-display"></p>
+        <progress id="timer-progress" max="1" value="1" aria-label="Verbleibende Zeit"></progress>
+      </div>
+    </section>
+
+    <footer>Alle Aufgaben und Lernstände bleiben lokal in deinem Browser. Keine Daten werden übertragen.</footer>
+  </main>
+</body>
+</html>

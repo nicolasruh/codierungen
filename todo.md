@@ -233,17 +233,38 @@ Geprüft: alle vier Aufgabenarten, blockweise Automatisierung, zwölf Beispiele,
 
 ## Geplant: Eigene Übungsseite
 
-- [ ] Separate, vollständig lokal nutzbare Übungsseite mit auswählbaren, vorgegebenen Aufgabenstellungen anlegen.
-- [ ] Jede Aufgabe auf einen einzelnen Block begrenzen; Codierung und erforderliche Parameter eindeutig vorgeben.
-- [ ] Aufgaben in beide Richtungen anbieten: Daten interpretieren und zu einer vorgegebenen Information passende Daten bestimmen.
-- [ ] Rückwärtsaufgaben aufnehmen, beispielsweise: „Welche 8 Bits repräsentieren ein A in der ASCII-Zeichencodierung?“
-- [ ] Antworten je nach Aufgabe manuell eingeben oder gezielt anklicken lassen, beispielsweise die richtige von vier gegebenen Farben.
-- [ ] Antworten prüfen und gezieltes Feedback geben, ohne die Lösung vor der eigenen Bearbeitung zu verraten.
-- [ ] Hilfsmittel optional zuschaltbar machen, insbesondere Rechner und die gesamte Visualisierer-Oberfläche.
-- [ ] Hilfsmittel dienen nur zur Herleitung: keine automatische Ergebnisübernahme in die Übungsantwort; Antwort weiterhin selbst eingeben bzw. auswählen.
-- [ ] Nutzung ohne Hilfsmittel als Prüfungsvorbereitung ermöglichen; dieselben einfachen Aufgabentypen sollen auch ohne Tools lösbar sein.
-- [ ] Bestehende Decodierungslogik und wiederverwendbare Module nutzen, ohne die Übungsantwort durch eingeblendete Hilfen automatisch zu bestätigen.
-- [ ] Aufgabenauswahl, Vorwärts-/Rückwärtsrichtung, Eingabeformen, optionale Hilfen und Prüfung der Antworten testen.
+- [x] Separate, vollständig lokal nutzbare Übungsseite mit auswählbaren, vorgegebenen Aufgabenstellungen anlegen.
+- [x] Übersicht in Zahlen, Farbe und Zeichen gliedern; beide Richtungen je Bereich als separate Aufgabenstellungen nebeneinander anbieten.
+- [x] Fortschritt in der Übersicht je Aufgabenstellung nur als Punktestand anzeigen.
+- [x] Bereich erst als „Sicher“ markieren, wenn jede zugehörige Aufgabenstellung mindestens zehn Punkte erreicht hat; Anforderung im Tooltip anzeigen.
+- [x] Bereichsbewertung als Novize, Padawan, Jedi, Meister und Yoda anzeigen; Jedi entspricht „sicher“.
+- [x] Bei 10, 15, 20, 30 und 40 Punkten je Aufgabenstellung eines Bereichs Animationen beim nächsten Besuch der Übersicht und auf Klick zeigen.
+- [x] Schwierigkeitsstufe nur in der Aufgabenansicht und über Direktlinks wählbar machen.
+- [x] Vorläufige Schwierigkeitsstufen umsetzen: Zahlen mit 4/8/16 Bit (Dezimal → Binär schwer: 10 Bit); Zeichen in Windows-1252 mit Buchstaben auf Leicht und zusätzlichen gebräuchlichen Sonderzeichen auf Mittel/Schwer; RGB-Farben mit 3/12/24 Bit.
+- [ ] Schwierigkeitseinteilung und konkrete Beispiele nach Erprobung feinjustieren.
+- [ ] Stufenanimationen der Übungsseite überarbeiten.
+- [ ] Ein zweites Übungsblatt für komplexere Codierungen ergänzen, einschliesslich vorzeichenbehafteter Ganzzahlen, Babyfloat und UTF-8.
+- [x] Jede Aufgabe auf einen Block begrenzen und Codierung sowie Parameter eindeutig anzeigen.
+- [x] Direktlinks mit Aufgabenrichtung, Schwierigkeitsstufe und reproduzierbarem Schlüssel anbieten.
+- [x] Je Aufgabenstellung ab fünf Punkten Mittel und ab zehn Punkten Schwer empfehlen.
+- [x] Beim Erreichen der Schwierigkeitsschwelle automatisch die nächste Stufe für die nächste Aufgabe einstellen; leichtere Stufen bleiben bewusst wählbar.
+- [x] Bei der nächsten Aufgabe unabhängig von der Richtung einen anderen Wert erzeugen.
+- [x] Pro richtige Lösung maximal einen Punkt geben; je fehlende Schwierigkeitsstufe, falschem Versuch und Einblenden von Hilfsmitteln den Wert halbieren.
+- [x] Möglichen Punktwert und Abzüge auf der Aufgabenseite anzeigen; nach einer falschen Antwort den aktualisierten Wert samt Schwierigkeits-Empfehlung zeigen.
+- [x] Lernstand in `localStorage` speichern und Zurücksetzen anbieten; keine Synchronisierung über Geräte.
+- [x] Daten interpretieren und zu einer vorgegebenen Information passende Daten bestimmen.
+- [x] Antworten je nach Aufgabe manuell eingeben oder gezielt anklicken lassen; Farbaufgaben bieten vier Antwortfarben.
+- [x] Antworten prüfen und klares Feedback zu falschen und richtigen Antworten geben.
+- [x] Rechner und vollständigen Visualisierer optional anbieten; Rechnerwerte werden nicht automatisch als Übungsantwort übernommen.
+- [x] Für Zeichenaufgaben eine sortierte ASCII-/Windows-1252-Liste mit Dezimal- und Hexwerten sowie auf Leicht/Mittel Binärwerten als Hilfsmittel einblenden.
+- [x] Visualisierer-Links übernehmen Bits, Codierungsparameter, Aufgabenrichtung und gegebenen Wert.
+- [x] Visualisierer über die Schaltfläche im Kopfbereich ohne Punkteabzug im selben Fenster öffnen.
+- [x] Vorherige/nächste Aufgabe navigieren; nach dem Prüfen die Schaltfläche für die nächste Aufgabe fokussieren.
+- [x] Aufgaben ohne Hilfsmittel lösbar halten.
+- [x] Bestehende Decodier- und Rechnermodule wiederverwenden.
+- [x] Aufgabenrichtungen, Bewertung, Bereichssicherheit, Lernstand und Direktlinks automatisiert testen.
+- [x] Neue Übersicht, Aufgabenfluss, Rechnerabzug und Visualisierer-Kontext im lokalen Browser prüfen; 360-Pixel-Ansicht ohne Überlauf bestätigen.
+- [ ] Später Basis A ↔ Basis B für kleine Basen unter 10 mit kopfrechenbaren Beispielen ergänzen; Binär ↔ Hexadezimal gegebenenfalls ebenfalls aufnehmen.
 
 ## Geplant: Zeit-Challenges für geeignete Aufgaben
 

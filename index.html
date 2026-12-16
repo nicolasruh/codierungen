@@ -43,13 +43,13 @@
         <select id="integer-size">
           <option>1</option><option>2</option><option>3</option><option>4</option>
           <option>5</option><option>6</option><option>7</option><option selected>8</option>
-          <option>16</option><option>32</option><option>64</option>
+          <option>10</option><option>16</option><option>32</option><option>64</option>
         </select>
       </label>
       <label id="character-setting" hidden>Zeichencodierung
         <select id="charset">
           <option value="ascii">ASCII · zweite Hälfte unbelegt</option>
-          <option value="de">Deutsch · Windows-1252-Erweiterung</option>
+          <option value="de">ASCII (Windows-1252-Variante mit Umlauten)</option>
           <option value="pl">Polnisch · Windows-1250-Erweiterung</option>
           <option value="cyrillic">Kyrillisch · Windows-1251-Erweiterung</option>
           <option value="utf8">UTF-8 · Unicode, 1–4 Bytes (Erweiterung)</option>
@@ -77,6 +77,7 @@
         <h2 id="data-heading"><span class="section-number">01</span> Daten</h2>
         <span id="bit-count" class="badge">0 / 64 Bit</span>
       </div>
+      <p id="task-context" class="feedback task-context" role="note" hidden></p>
       <label for="data" class="sr-only">Daten (Bitfolge)</label>
       <textarea id="data" rows="2" spellcheck="false" autocapitalize="off"
         autocomplete="off" aria-describedby="data-help data-error"
@@ -106,7 +107,7 @@
         <div id="blocks" class="blocks" aria-labelledby="info-heading"></div>
       </div>
     </section>
-    <footer>Alles bleibt in deinem Browser. Keine Übertragung, keine Speicherung.</footer>
+    <footer>Alles bleibt in deinem Browser. Keine Übertragung, keine Speicherung. · <a href="practice.html">Zur Übungsseite</a></footer>
   </main>
   <dialog id="details" aria-labelledby="details-title">
     <div class="dialog-header">

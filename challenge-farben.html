@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de" data-mode="auto" class="challenge-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Farben raten · Bit für Bit</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="practice.css">
+  <link rel="stylesheet" href="challenges.css">
+  <script src="decoder.js" defer></script>
+  <script src="challenges.js" defer></script>
+  <script src="challenges-app.js" defer></script>
+</head>
+<body data-challenge="color">
+  <main class="shell challenge-shell">
+    <header class="masthead">
+      <div><a class="brand-link" href="practice.html">Bit für Bit<span class="accent">.</span></a><p class="subtitle">Challenges · Ohne Punkte</p></div>
+      <a class="text-link" href="practice.html">← Zur Aufgabenauswahl</a>
+    </header>
+    <section class="panel challenge-panel" aria-labelledby="challenge-title">
+      <p class="eyebrow">Challenge</p>
+      <h1 id="challenge-title">Farben raten</h1>
+      <p>Finde zu jedem Hexcode das passende RGB-Farbfeld. Es warten zehn Aufgaben auf dich – mit immer mehr und ähnlicheren Farben. Jede falsche Auswahl kostet eine Sekunde.</p>
+      <div class="challenge-controls"><button id="challenge-start" type="button" class="primary">Start</button><span id="challenge-clock" hidden>Gesamtzeit: <strong id="total-time">0.0 s</strong></span></div>
+      <p id="challenge-status" role="status" aria-live="polite"></p>
+      <div id="challenge-rounds" class="challenge-rounds"></div>
+    </section>
+    <footer>Diese Challenge ist unabhängig vom Lernstand und vergibt keine Punkte.</footer>
+  </main>
+</body>
+</html>

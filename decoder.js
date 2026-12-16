@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  const INTEGER_SIZES = [1, 2, 3, 4, 5, 6, 7, 8, 16, 32, 64];
+  const INTEGER_SIZES = [1, 2, 3, 4, 5, 6, 7, 8, 10, 16, 32, 64];
   const CHARSETS = {
     ascii: { name: "ASCII", codePage: null },
     de: { name: "Deutsch", codePage: "windows-1252" },
